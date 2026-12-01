@@ -102,6 +102,61 @@
   }
 }
 
+/* ---------- Motion layer ---------- */
+
+/* Hero entrance: runs once on load. */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes enter-photo {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+.enter {
+  animation: enter 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.enter-photo {
+  animation: enter-photo 1200ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* A linked card lifts 2px; its photograph zooms 1.03 inside the frame. */
+.card-lift {
+  transition: transform 220ms ease, border-color 220ms ease;
+}
+.card-lift:hover {
+  transform: translateY(-2px);
+  border-color: rgb(212 165 55 / 0.45);
+}
+.photo-zoom {
+  transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.group:hover .photo-zoom {
+  transform: scale(1.03);
+}
+
+/* Underline that draws in from the left. */
+.link-draw {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 2px;
+  transition: background-size 300ms ease;
+}
+.link-draw:hover,
+.link-draw:focus-visible {
+  background-size: 100% 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group:hover .photo-zoom,
+  .card-lift:hover {
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

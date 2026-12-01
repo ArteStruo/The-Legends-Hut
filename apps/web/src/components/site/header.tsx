@@ -88,8 +88,8 @@ export function Header() {
               href={l.href}
               aria-current={isActive(l.href) ? "page" : undefined}
               className={cn(
-                "relative px-3 py-2 font-display text-[1.05rem] font-semibold tracking-wider uppercase text-foreground/80 transition-colors hover:text-foreground",
-                "after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-200",
+                "relative inline-flex min-h-11 items-center px-3 font-display text-[1.05rem] font-semibold tracking-wider uppercase text-foreground/80 transition-colors hover:text-foreground",
+                "after:absolute after:inset-x-3 after:bottom-1.5 after:h-0.5 after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-200",
                 isActive(l.href) && "text-foreground after:scale-x-100",
               )}
             >

@@ -38,7 +38,7 @@ export function AddToBasket({ item, className }: { item: MenuItem; className?: s
   return (
     <div className={cn("flex flex-wrap items-center justify-end gap-2", className)}>
       {item.variants && (
-        <div role="radiogroup" aria-label={`Size for ${item.name}`} className="inline-flex rounded-md border border-white/15 p-0.5">
+        <div role="radiogroup" aria-label={`Size for ${item.name}`} className="inline-flex overflow-hidden rounded-md border border-white/15">
           {item.variants.map((v) => (
             <button
               key={v.id}
@@ -47,7 +47,7 @@ export function AddToBasket({ item, className }: { item: MenuItem; className?: s
               aria-checked={v.id === variantId}
               onClick={() => setVariantId(v.id)}
               className={cn(
-                "min-h-10 rounded px-3 text-sm font-semibold transition-colors",
+                "min-h-11 px-3.5 text-sm font-semibold transition-colors",
                 v.id === variantId ? "bg-white text-background" : "text-foreground/75 hover:text-foreground",
               )}
             >

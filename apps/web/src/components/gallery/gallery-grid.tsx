@@ -55,7 +55,7 @@ export function GalleryGrid() {
                 <button type="button" onClick={() => step(-1)} className="flex size-11 items-center justify-center rounded-full hover:bg-white/10" aria-label="Previous photo">
                   <ChevronLeft className="size-5" aria-hidden="true" />
                 </button>
-                <p className="text-center text-sm text-muted-foreground">{current.alt}</p>
+                <p className="text-sm text-muted-foreground tabular-nums" aria-hidden="true">{index! + 1} / {gallery.length}</p>
                 <button type="button" onClick={() => step(1)} className="flex size-11 items-center justify-center rounded-full hover:bg-white/10" aria-label="Next photo">
                   <ChevronRight className="size-5" aria-hidden="true" />
                 </button>

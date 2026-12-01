@@ -14,7 +14,6 @@ export default function AboutPage() {
   return (
     <>
       <PageHero
-        eyebrow="Our story"
         title={<>Where champions <span className="text-gold">dine</span></>}
         intro="A family restaurant on Old Kottawa Road, built for long dinners, loud birthdays and late nights."
         image="/images/interior-balcony.jpg"
