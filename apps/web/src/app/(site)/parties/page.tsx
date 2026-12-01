@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Cake, Music, Utensils } from "lucide-react";
 import { PageHero } from "@/components/site/page-hero";
 import { PartyEnquiryForm } from "@/components/parties/party-enquiry-form";
@@ -19,7 +20,6 @@ export default function PartiesPage() {
   return (
     <>
       <PageHero
-        eyebrow="Parties & celebrations"
         title={<>Party at the <span className="text-gold">Hut</span></>}
         intro="Tell us what you're celebrating, and we'll put together the room, the food and the extras. Packages are tailored for each party."
         image="/images/lanterns.jpg"
@@ -44,6 +44,14 @@ export default function PartiesPage() {
             Send the form and our team will get back to you with options and pricing. There&apos;s no
             commitment until you confirm.
           </p>
+          <div className="mt-10 grid grid-cols-2 gap-3">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-lg border border-white/10">
+              <Image src="/images/food-trio.jpg" alt="Three bites served together on a tray" fill sizes="(min-width: 1024px) 20vw, 50vw" className="object-cover" />
+            </div>
+            <div className="relative aspect-[4/5] overflow-hidden rounded-lg border border-white/10">
+              <Image src="/images/interior-balcony.jpg" alt="Upstairs seating beside the music poster wall" fill sizes="(min-width: 1024px) 20vw, 50vw" className="object-cover" />
+            </div>
+          </div>
         </div>
         <div className="rounded-lg border border-white/10 bg-card p-5 sm:p-8">
           <h2 className="mb-6 text-3xl font-bold">Party enquiry</h2>

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Bike, Clock, ShoppingBag } from "lucide-react";
 import { PageHero } from "@/components/site/page-hero";
 import { MenuBrowser } from "@/components/menu/menu-browser";
-import { BasketBar } from "@/components/menu/basket-bar";
 import { menu } from "@/data/menu";
 import { site } from "@/lib/site";
 
@@ -16,10 +15,9 @@ export default function MenuPage() {
   return (
     <>
       <PageHero
-        eyebrow="Order online"
         title={<>The <span className="text-gold">menu</span></>}
         intro="Pick your dishes, check out in a minute, and collect from the Hut. Pay when you pick up."
-        image="/images/food-trio.jpg"
+        image="/images/batter-fried-cashew.jpg"
       >
         <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-foreground/85">
           <li className="flex items-center gap-2">
@@ -36,7 +34,6 @@ export default function MenuPage() {
         </ul>
       </PageHero>
       <MenuBrowser sections={menu} />
-      <BasketBar />
     </>
   );
 }

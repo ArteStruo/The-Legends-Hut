@@ -1,6 +1,6 @@
 "use client";
 
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { Flame, Leaf, Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -40,6 +40,37 @@ export function MenuBrowser({ sections }: { sections: MenuSection[] }) {
     0,
   );
 
+  // Highlight the section chip for the part of the menu on screen.
+  const [active, setActive] = useState<string>();
+  const chipsRef = useRef<HTMLUListElement>(null);
+  const sectionKey = filtered.map((s) => s.id).join(",");
+
+  useEffect(() => {
+    const ids = sectionKey ? sectionKey.split(",") : [];
+    const els = ids.map((id) => document.getElementById(id)).filter((e): e is HTMLElement => !!e);
+    if (els.length === 0) return;
+    const visible = new Map<string, number>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => visible.set(e.target.id, e.isIntersecting ? e.boundingClientRect.top : Infinity));
+        const current = ids.find((id) => (visible.get(id) ?? Infinity) !== Infinity);
+        if (current) setActive(current);
+      },
+      { rootMargin: "-180px 0px -55% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [sectionKey]);
+
+  useEffect(() => {
+    const list = chipsRef.current;
+    const chip = list?.querySelector<HTMLElement>(`[data-chip="${active}"]`);
+    const scroller = list?.parentElement;
+    if (!chip || !scroller) return;
+    const left = chip.offsetLeft - scroller.clientWidth / 2 + chip.clientWidth / 2;
+    scroller.scrollTo({ left, behavior: "smooth" });
+  }, [active]);
+
   const toggleTag = (t: MenuTag) =>
     setTags((cur) => (cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t]));
 
@@ -73,12 +104,17 @@ export function MenuBrowser({ sections }: { sections: MenuSection[] }) {
             </div>
           </div>
           <nav aria-label="Menu sections" className="-mx-4 mt-3 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6">
-            <ul className="flex gap-2 whitespace-nowrap">
+            <ul ref={chipsRef} className="flex gap-2 whitespace-nowrap">
               {filtered.map((s) => (
                 <li key={s.id}>
                   <a
                     href={`#${s.id}`}
-                    className="inline-flex min-h-10 items-center rounded-full border border-white/15 px-4 font-display text-sm font-semibold tracking-wider uppercase transition-colors hover:border-gold hover:text-gold"
+                    data-chip={s.id}
+                    aria-current={active === s.id ? "true" : undefined}
+                    className={cn(
+                      "inline-flex min-h-11 items-center rounded-full border px-4 font-display text-sm font-semibold tracking-wider uppercase transition-colors hover:border-gold hover:text-gold",
+                      active === s.id ? "border-gold bg-gold text-primary-foreground hover:text-primary-foreground" : "border-white/15",
+                    )}
                   >
                     {s.name}
                   </a>
@@ -124,9 +160,9 @@ export function MenuBrowser({ sections }: { sections: MenuSection[] }) {
                   </div>
                   <ul className="divide-y divide-white/10">
                     {cat.items.map((item) => (
-                      <li key={item.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center">
+                      <li key={item.id} className="flex items-start gap-3 py-4 sm:gap-4">
                         {item.image && (
-                          <div className="relative size-20 shrink-0 overflow-hidden rounded-md border border-white/10">
+                          <div className="relative size-16 shrink-0 overflow-hidden rounded-md border border-white/10 sm:size-20">
                             <Image src={item.image} alt={item.name} fill sizes="80px" className="object-cover" />
                           </div>
                         )}
@@ -135,13 +171,12 @@ export function MenuBrowser({ sections }: { sections: MenuSection[] }) {
                             {item.name} <TagBadges tags={item.tags} />
                           </p>
                           {item.description && (
-                            <p className="mt-0.5 text-sm text-muted-foreground">{item.description}</p>
+                            <p className="mt-0.5 text-muted-foreground">{item.description}</p>
                           )}
-                          <div className="mt-1">
-                            <ItemPrice item={item} />
-                          </div>
+                          <ItemPrice item={item} />
+                          {item.variants && <AddToBasket item={item} className="mt-2 justify-between" />}
                         </div>
-                        <AddToBasket item={item} className="sm:justify-end" />
+                        {!item.variants && <AddToBasket item={item} className="shrink-0" />}
                       </li>
                     ))}
                   </ul>

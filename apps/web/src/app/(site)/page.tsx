@@ -1,14 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Cake, Clock, MapPin, Phone, ShoppingBag, Users } from "lucide-react";
+import { ArrowRight, Cake, Clock, MapPin, ShoppingBag, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Eyebrow, SectionHeading } from "@/components/site/page-hero";
+import { SectionHeading } from "@/components/site/page-hero";
+import { VisitSection } from "@/components/site/visit-section";
+import { WordHighlight } from "@/components/site/word-highlight";
 import { OpenStatus } from "@/components/site/open-status";
 import { AddToBasket, ItemPrice } from "@/components/menu/add-to-basket";
 import { TagBadges } from "@/components/menu/tag-badges";
 import { popularItems } from "@/data/menu";
 import { rooms } from "@/data/rooms";
 import { site } from "@/lib/site";
+
+const delay = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
 
 export default function HomePage() {
   const featured = popularItems.filter((i) => i.image);
@@ -22,7 +26,7 @@ export default function HomePage() {
     url: site.url,
     telephone: site.phone.tel,
     email: site.email,
-    image: `${site.url}/images/exterior-night.jpg`,
+    image: `${site.url}/images/exterior-closeup.jpg`,
     servesCuisine: ["Sri Lankan", "Chinese", "Grill"],
     priceRange: "Rs. 300 - Rs. 9,650",
     acceptsReservations: true,
@@ -49,29 +53,35 @@ export default function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      {/* Hero */}
-      <section className="relative isolate flex min-h-[calc(100svh-4rem)] items-end overflow-hidden sm:min-h-[calc(100svh-4.5rem)]">
+
+      {/* Hero: enters once on load */}
+      <section
+        data-hero
+        className="relative isolate flex min-h-[calc(100svh-4rem)] items-end overflow-hidden sm:min-h-[calc(100svh-4.5rem)]"
+      >
         <Image
-          src="/images/exterior-night.jpg"
+          src="/images/exterior-closeup.jpg"
           alt="The Legends Hut lit up at night on Old Kottawa Road"
           fill
           priority
           sizes="100vw"
-          className="-z-20 object-cover object-[30%_center]"
+          className="enter-photo -z-20 object-cover object-[30%_center]"
         />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/70 to-background/10" />
-        <div className="mx-auto w-full max-w-6xl px-4 pt-40 pb-12 sm:px-6 sm:pb-16">
-          <Eyebrow>Family restaurant · Nawinna, Maharagama</Eyebrow>
-          <h1 className="mt-4 max-w-4xl text-6xl font-extrabold sm:text-7xl lg:text-8xl">
-            Where champions <span className="text-gold">dine</span>
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/75 to-background/10" />
+        <div className="mx-auto w-full max-w-6xl px-4 pt-48 pb-12 sm:px-6 sm:pb-16">
+          <h1 className="enter max-w-4xl text-[clamp(3rem,8.5vw,6.5rem)] font-extrabold">
+            Family restaurant on <span className="text-gold">Old Kottawa Road</span>
           </h1>
-          <p className="mt-5 max-w-xl text-lg text-foreground/85">
+          <p className="enter mt-3 font-display text-2xl font-semibold tracking-wide uppercase sm:text-3xl" style={delay(80)}>
+            Where champions dine
+          </p>
+          <p className="enter mt-5 max-w-xl text-lg text-foreground/85" style={delay(160)}>
             Devilled bites, sizzling platters, fried rice and fresh mojitos. Order for take
             away, or book a private room for karaoke, movies and birthdays.
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="enter mt-8 flex flex-col gap-3 sm:flex-row" style={delay(240)}>
             <Button asChild size="lg">
-              <Link href="/menu">
+              <Link href="/menu" data-hero-action>
                 <ShoppingBag aria-hidden="true" /> Order for take away
               </Link>
             </Button>
@@ -79,112 +89,117 @@ export default function HomePage() {
               <Link href="/rooms">Reserve a room</Link>
             </Button>
           </div>
-          <ul className="mt-10 flex flex-col gap-3 text-sm text-foreground/85 sm:flex-row sm:flex-wrap sm:gap-x-8">
-            <li className="flex items-center gap-2">
+          <ul
+            className="enter mt-6 flex flex-col text-sm text-foreground/85 sm:flex-row sm:flex-wrap sm:gap-x-8"
+            style={delay(320)}
+          >
+            <li className="flex min-h-11 items-center gap-2">
               <Clock className="size-4 text-gold" aria-hidden="true" />
               <OpenStatus />
             </li>
             <li>
-              <a href={site.mapsUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-gold">
+              <a href="#visit" className="flex min-h-11 items-center gap-2 hover:text-gold">
                 <MapPin className="size-4 text-gold" aria-hidden="true" />
                 {site.address.full}
-              </a>
-            </li>
-            <li>
-              <a href={`tel:${site.phone.tel}`} className="flex items-center gap-2 hover:text-gold">
-                <Phone className="size-4 text-gold" aria-hidden="true" />
-                {site.phone.display}
               </a>
             </li>
           </ul>
         </div>
       </section>
 
+      <VisitSection />
+
       {/* Popular dishes */}
       <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
-        <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <SectionHeading
-            eyebrow="House favourites"
             title="Plates that made legends"
             intro="The dishes regulars order again and again. All prices in LKR."
           />
-          <Link href="/menu" className="inline-flex min-h-11 items-center gap-2 font-semibold text-gold hover:text-gold-soft">
-            Full menu <ArrowRight className="size-4" aria-hidden="true" />
+          <Link
+            href="/menu"
+            className="group inline-flex min-h-11 items-center gap-2 font-semibold text-gold hover:text-gold-soft"
+          >
+            Full menu
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-[3px]" aria-hidden="true" />
           </Link>
         </div>
 
-        <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {featured.map((item) => (
-            <li key={item.id} className="group flex flex-col overflow-hidden rounded-lg border border-white/10 bg-card">
-              <div className="relative aspect-[4/3] overflow-hidden">
-                <Image
-                  src={item.image!}
-                  alt={item.name}
-                  fill
-                  sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              </div>
-              <div className="flex flex-1 flex-col gap-3 p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <h3 className="text-2xl font-bold">{item.name}</h3>
-                  <TagBadges tags={item.tags} />
+        <div className="mt-10 grid gap-3 sm:gap-5 lg:grid-cols-[1.2fr_1fr]">
+          <ul className="grid grid-cols-2 gap-3 sm:gap-5">
+            {featured.map((item) => (
+              <li
+                key={item.id}
+                className="card-lift group flex flex-col overflow-hidden rounded-lg border border-white/10 bg-card"
+              >
+                <div className="relative aspect-square overflow-hidden sm:aspect-[4/5]">
+                  <Image
+                    src={item.image!}
+                    alt={item.name}
+                    fill
+                    sizes="(min-width: 1024px) 30vw, 50vw"
+                    className="photo-zoom object-cover"
+                  />
                 </div>
-                <div className="mt-auto flex items-center justify-between gap-2">
+                <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
+                  <h3 className="text-xl font-bold sm:text-2xl">{item.name}</h3>
                   <ItemPrice item={item} />
-                  <AddToBasket item={item} />
+                  <div className="mt-auto pt-2">
+                    <AddToBasket item={item} />
+                  </div>
                 </div>
-              </div>
-            </li>
-          ))}
-        </ul>
-
-        {more.length > 0 && (
-          <ul className="mt-5 grid gap-px overflow-hidden rounded-lg border border-white/10 bg-white/10 md:grid-cols-2">
-            {more.map((item) => (
-              <li key={item.id} className="flex flex-col gap-3 bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <h3 className="text-xl font-bold">{item.name}</h3>
-                  <ItemPrice item={item} />
-                </div>
-                <AddToBasket item={item} />
               </li>
             ))}
           </ul>
-        )}
+
+          {more.length > 0 && (
+            <ul className="divide-y divide-white/10 rounded-lg border border-white/10 bg-card px-4 sm:px-5">
+              {more.map((item) => (
+                <li key={item.id} className="flex items-start gap-3 py-4">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-lg font-bold sm:text-xl">
+                      {item.name} <TagBadges tags={item.tags} />
+                    </h3>
+                    <ItemPrice item={item} />
+                    {item.variants && <AddToBasket item={item} className="mt-2 justify-between" />}
+                  </div>
+                  {!item.variants && <AddToBasket item={item} className="shrink-0" />}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </section>
 
       {/* Rooms */}
       <section className="border-y border-white/10 bg-surface">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
           <SectionHeading
-            eyebrow="Private rooms"
             title="Your room, your rules"
-            intro="Karaoke, a private movie night or a quiet VIP dinner. Send a request and our team confirms by email."
+            intro="Karaoke, a private movie night or a VIP dinner. Send a request and our team confirms by email."
           />
           <ul className="mt-10 grid gap-5 md:grid-cols-3">
             {rooms.map((room) => (
               <li key={room.type}>
                 <Link
-                  href={`/rooms#${room.type}`}
-                  className="group relative isolate flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-lg border border-white/10 p-5"
+                  href={`/rooms/${room.type}/book`}
+                  className="card-lift group relative isolate flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-lg border border-white/10 p-5 md:aspect-[4/5]"
                 >
                   <Image
                     src={room.image}
                     alt=""
                     fill
                     sizes="(min-width: 768px) 33vw, 100vw"
-                    className="-z-20 object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="photo-zoom -z-20 object-cover"
                   />
                   <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/60 to-transparent" />
-                  <p className="flex items-center gap-2 text-sm text-foreground/80">
+                  <p className="flex items-center gap-2 text-sm text-foreground/85">
                     <Users className="size-4 text-gold" aria-hidden="true" /> {room.capacity}
                   </p>
                   <h3 className="mt-2 text-3xl font-bold">{room.name}</h3>
-                  <p className="mt-1 text-foreground/80">{room.short}</p>
-                  <span className="mt-4 inline-flex items-center gap-2 font-semibold text-gold">
+                  <span className="mt-3 inline-flex items-center gap-2 font-semibold text-gold">
                     Request a booking
-                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-[3px]" aria-hidden="true" />
                   </span>
                 </Link>
               </li>
@@ -193,10 +208,29 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* The place: the page's one scroll moment */}
+      <section aria-labelledby="place-h" className="mx-auto w-full max-w-6xl px-4 py-24 sm:px-6 sm:py-32">
+        <h2 id="place-h" className="text-4xl font-bold sm:text-5xl">
+          The place
+        </h2>
+        <WordHighlight
+          className="mt-8 max-w-5xl font-display text-[clamp(2rem,4.6vw,3.75rem)] leading-[1.08] font-semibold uppercase"
+          text="Downstairs, woven lanterns glow over the garden tables. Upstairs, the walls belong to the legends of music. Bring the family, bring the team, and stay late: we're open until 2 AM every night."
+        />
+        <div className="mt-10 flex flex-wrap gap-3">
+          <Button asChild variant="outline">
+            <Link href="/gallery">See the gallery</Link>
+          </Button>
+          <Button asChild variant="ghost">
+            <Link href="/about">Read our story</Link>
+          </Button>
+        </div>
+      </section>
+
       {/* Parties */}
-      <section className="relative isolate overflow-hidden">
-        <Image src="/images/lanterns.jpg" alt="" fill sizes="100vw" className="-z-20 object-cover" />
-        <div className="absolute inset-0 -z-10 bg-black/70" />
+      <section className="relative isolate overflow-hidden border-t border-white/10">
+        <Image src="/images/food-trio.jpg" alt="" fill sizes="100vw" className="-z-20 object-cover" />
+        <div className="absolute inset-0 -z-10 bg-black/75" />
         <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 py-24 sm:px-6 sm:py-32">
           <Cake className="size-10 text-gold" aria-hidden="true" />
           <h2 className="max-w-2xl text-5xl font-bold sm:text-6xl">
@@ -209,73 +243,6 @@ export default function HomePage() {
           <Button asChild size="lg">
             <Link href="/parties">Plan a party</Link>
           </Button>
-        </div>
-      </section>
-
-      {/* Atmosphere */}
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-20 sm:px-6 sm:py-24 lg:grid-cols-2">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-white/10">
-          <Image
-            src="/images/interior-balcony.jpg"
-            alt="Upstairs dining area with pop-art music posters and warm pendant lights"
-            fill
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            className="object-cover"
-          />
-        </div>
-        <div>
-          <SectionHeading
-            eyebrow="The place"
-            title="Lantern light and music legends"
-            intro="Downstairs, woven lanterns glow over the garden tables. Upstairs, the walls belong to the legends of music. Bring the family, bring the team, stay late. We're open until 2 AM every night."
-          />
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild variant="outline">
-              <Link href="/gallery">See the gallery</Link>
-            </Button>
-            <Button asChild variant="ghost">
-              <Link href="/about">Our story</Link>
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      {/* Visit */}
-      <section className="border-t border-white/10 bg-surface">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.4fr]">
-          <div>
-            <SectionHeading eyebrow="Find us" title="Visit the Hut" />
-            <dl className="mt-8 space-y-6">
-              <div>
-                <dt className="font-display text-lg font-bold uppercase text-gold">Address</dt>
-                <dd className="mt-1 text-foreground/85">{site.address.full}</dd>
-              </div>
-              <div>
-                <dt className="font-display text-lg font-bold uppercase text-gold">Hours</dt>
-                <dd className="mt-1 text-foreground/85">Monday to Sunday, 10 AM to 2 AM</dd>
-              </div>
-              <div>
-                <dt className="font-display text-lg font-bold uppercase text-gold">Call or WhatsApp</dt>
-                <dd className="mt-1">
-                  <a href={`tel:${site.phone.tel}`} className="text-foreground/85 hover:text-gold">{site.phone.display}</a>
-                </dd>
-              </div>
-            </dl>
-            <Button asChild variant="outline" className="mt-8">
-              <a href={site.mapsUrl} target="_blank" rel="noopener noreferrer">
-                <MapPin aria-hidden="true" /> Get directions
-              </a>
-            </Button>
-          </div>
-          <div className="relative min-h-80 overflow-hidden rounded-lg border border-white/10">
-            <iframe
-              title="Map showing The Legends Hut on Old Kottawa Road, Maharagama"
-              src={site.mapsEmbedUrl}
-              className="absolute inset-0 size-full grayscale invert-[0.9] hue-rotate-180"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          </div>
         </div>
       </section>
     </>

@@ -17,10 +17,9 @@ export default function RoomsPage() {
   return (
     <>
       <PageHero
-        eyebrow="Private rooms"
+       
         title={<>Karaoke, movies <span className="text-gold">&amp;</span> VIP</>}
         intro="Three private rooms for birthdays, team nights and family dinners. Pick a room, send a request, and we'll confirm by email."
-        image="/images/interior-upstairs.jpg"
       />
 
       <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
@@ -50,11 +49,6 @@ export default function RoomsPage() {
             >
               <div className={`relative aspect-[4/3] overflow-hidden rounded-lg border border-white/10 ${i % 2 ? "lg:order-2" : ""}`}>
                 <Image src={room.image} alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
-                {room.placeholder && (
-                  <span className="absolute top-3 left-3 rounded bg-black/75 px-2 py-1 text-xs text-foreground/80">
-                    Photo coming soon
-                  </span>
-                )}
               </div>
               <div>
                 <h2 id={`${room.type}-h`} className="text-5xl font-bold">{room.name}</h2>

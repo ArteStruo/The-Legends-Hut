@@ -39,7 +39,9 @@ endpoints the NestJS API needs to provide.
 
 ## Content to confirm with the owner
 
-- Room capacities, rates, features and photos (`data/rooms.ts` is placeholder)
+- Room capacities, rates, features and photos (`data/rooms.ts` is placeholder). The room photos are
+  general venue shots standing in for real photos of each room: karaoke uses `interior-upstairs.jpg`,
+  movie uses `lanterns.jpg`, VIP uses `interior-balcony.jpg`
 - Potato Wedges price (missing on the menu)
 - Rice items numbered 12 to 16 are missing from the printed menu (numbering jumps from 11 to 17)
 - The energy drinks list may continue past "Ride" (page was cut off)

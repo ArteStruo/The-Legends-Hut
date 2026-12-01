@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function GalleryPage() {
   return (
     <>
-      <PageHero eyebrow="Gallery" title={<>Inside the <span className="text-gold">Hut</span></>} intro="The food, the lanterns and the legends on the walls." />
+      <PageHero title={<>Inside the <span className="text-gold">Hut</span></>} intro="The food, the lanterns and the legends on the walls." />
       <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
         <GalleryGrid />
         <div className="mt-12 flex flex-col items-center gap-4 text-center">

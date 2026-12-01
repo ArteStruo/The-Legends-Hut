@@ -4,6 +4,7 @@ import { Footer } from "@/components/site/footer";
 import { BasketSheet } from "@/components/site/basket-sheet";
 import { BasketHydrator } from "@/components/site/basket-hydrator";
 import { Toaster } from "@/components/ui/sonner";
+import { ActionBar } from "@/components/site/action-bar";
 
 export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (
@@ -21,6 +22,9 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <Footer />
+      <Suspense fallback={null}>
+        <ActionBar />
+      </Suspense>
       <BasketSheet />
       <BasketHydrator />
       <Toaster theme="dark" position="top-center" richColors />

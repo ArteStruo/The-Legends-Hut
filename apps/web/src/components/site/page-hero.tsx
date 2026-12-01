@@ -2,14 +2,12 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 export function PageHero({
-  eyebrow,
   title,
   intro,
   image,
   className,
   children,
 }: {
-  eyebrow?: string;
   title: React.ReactNode;
   intro?: React.ReactNode;
   image?: string;
@@ -25,39 +23,34 @@ export function PageHero({
         </>
       )}
       <div className="mx-auto max-w-6xl px-4 pt-14 pb-10 sm:px-6 sm:pt-20 sm:pb-14">
-        {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-        <h1 className="mt-3 max-w-3xl text-5xl font-bold sm:text-6xl lg:text-7xl">{title}</h1>
-        {intro && <p className="mt-4 max-w-2xl text-lg text-foreground/80">{intro}</p>}
-        {children}
+        <h1 className="enter max-w-3xl text-5xl font-bold sm:text-6xl lg:text-7xl">{title}</h1>
+        {intro && (
+          <p className="enter mt-4 max-w-2xl text-lg text-foreground/80" style={{ "--d": "90ms" } as React.CSSProperties}>
+            {intro}
+          </p>
+        )}
+        {children && (
+          <div className="enter" style={{ "--d": "180ms" } as React.CSSProperties}>
+            {children}
+          </div>
+        )}
       </div>
     </section>
   );
 }
 
-export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
-  return (
-    <p className={cn("flex items-center gap-3 font-display text-sm font-semibold tracking-[0.2em] uppercase text-gold", className)}>
-      <span className="h-px w-8 bg-gold" aria-hidden="true" />
-      {children}
-    </p>
-  );
-}
-
 export function SectionHeading({
-  eyebrow,
   title,
   intro,
   className,
 }: {
-  eyebrow?: string;
   title: React.ReactNode;
   intro?: React.ReactNode;
   className?: string;
 }) {
   return (
     <div className={cn("max-w-2xl", className)}>
-      {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <h2 className="mt-3 text-4xl font-bold sm:text-5xl">{title}</h2>
+      <h2 className="text-4xl font-bold sm:text-5xl">{title}</h2>
       {intro && <p className="mt-3 text-foreground/75">{intro}</p>}
     </div>
   );

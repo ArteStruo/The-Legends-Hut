@@ -15,21 +15,21 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <>
-      <PageHero eyebrow="Contact" title={<>Come find <span className="text-gold">us</span></>} intro="On Old Kottawa Road, Maharagama. Call, WhatsApp, or just drop in." />
+      <PageHero title={<>Come find <span className="text-gold">us</span></>} intro="On Old Kottawa Road, Maharagama. Call, WhatsApp, or just drop in." image="/images/exterior-night.jpg" />
       <section className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-2">
         <div className="space-y-10">
           <ul className="space-y-5">
             <ContactRow icon={<MapPin className="size-5" />} label="Address">
-              <a href={site.mapsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-gold">{site.address.full}</a>
+              <a href={site.mapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center hover:text-gold">{site.address.full}</a>
             </ContactRow>
             <ContactRow icon={<Phone className="size-5" />} label="Phone">
-              <a href={`tel:${site.phone.tel}`} className="hover:text-gold">{site.phone.display}</a>
+              <a href={`tel:${site.phone.tel}`} className="inline-flex min-h-11 items-center hover:text-gold">{site.phone.display}</a>
             </ContactRow>
             <ContactRow icon={<WhatsAppIcon className="size-5" />} label="WhatsApp">
-              <a href={`https://wa.me/${site.phone.whatsapp}`} target="_blank" rel="noopener noreferrer" className="hover:text-gold">Message us on WhatsApp</a>
+              <a href={`https://wa.me/${site.phone.whatsapp}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center hover:text-gold">Message us on WhatsApp</a>
             </ContactRow>
             <ContactRow icon={<Mail className="size-5" />} label="Email">
-              <a href={`mailto:${site.email}`} className="break-all hover:text-gold">{site.email}</a>
+              <a href={`mailto:${site.email}`} className="inline-flex min-h-11 items-center break-all hover:text-gold">{site.email}</a>
             </ContactRow>
           </ul>
 

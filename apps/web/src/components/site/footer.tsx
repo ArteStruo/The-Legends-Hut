@@ -32,7 +32,7 @@ export function Footer() {
           <ul className="grid grid-cols-2 gap-x-4 text-sm md:grid-cols-1">
             {navLinks.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="inline-flex min-h-10 items-center text-foreground/80 hover:text-gold">
+                <Link href={l.href} className="inline-flex min-h-11 items-center text-foreground/80 hover:text-gold">
                   {l.label}
                 </Link>
               </li>
@@ -42,22 +42,22 @@ export function Footer() {
 
         <div>
           <h2 className="mb-4 text-lg font-bold text-gold">Visit us</h2>
-          <ul className="space-y-3 text-sm text-foreground/80">
-            <li className="flex gap-3">
+          <ul className="space-y-1 text-sm text-foreground/80">
+            <li className="flex items-center gap-3">
               <MapPin className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
-              <a href={site.mapsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-gold">
+              <a href={site.mapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center hover:text-gold">
                 {site.address.full}
               </a>
             </li>
-            <li className="flex gap-3">
+            <li className="flex items-center gap-3">
               <Phone className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
-              <a href={`tel:${site.phone.tel}`} className="hover:text-gold">
+              <a href={`tel:${site.phone.tel}`} className="inline-flex min-h-11 items-center hover:text-gold">
                 {site.phone.display}
               </a>
             </li>
-            <li className="flex gap-3">
+            <li className="flex items-center gap-3">
               <Mail className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
-              <a href={`mailto:${site.email}`} className="break-all hover:text-gold">
+              <a href={`mailto:${site.email}`} className="inline-flex min-h-11 items-center break-all hover:text-gold">
                 {site.email}
               </a>
             </li>
@@ -78,14 +78,14 @@ export function Footer() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 pb-28 text-sm text-muted-foreground md:pb-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>
             © {site.name}. {site.tagline}.
           </p>
-          <ul className="flex flex-wrap gap-x-5 gap-y-2">
-            <li><Link href="/privacy" className="hover:text-foreground">Privacy policy</Link></li>
-            <li><Link href="/terms" className="hover:text-foreground">Terms</Link></li>
-            <li><Link href="/cancellation" className="hover:text-foreground">Cancellation policy</Link></li>
+          <ul className="flex flex-wrap gap-x-5">
+            <li><Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-foreground">Privacy policy</Link></li>
+            <li><Link href="/terms" className="inline-flex min-h-11 items-center hover:text-foreground">Terms</Link></li>
+            <li><Link href="/cancellation" className="inline-flex min-h-11 items-center hover:text-foreground">Cancellation policy</Link></li>
           </ul>
         </div>
       </div>
