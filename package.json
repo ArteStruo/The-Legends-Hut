@@ -1,0 +1,20 @@
+{
+  "name": "legends-hut",
+  "private": true,
+  "version": "0.1.0",
+  "description": "The Legends Hut website monorepo (Nawinna, Maharagama)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @legends-hut/web",
+    "build": "npm run build -w @legends-hut/web",
+    "start": "npm run start -w @legends-hut/web",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  }
+}

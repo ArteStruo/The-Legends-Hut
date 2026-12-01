@@ -1,0 +1,97 @@
+import type { Metadata } from "next";
+import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { PageHero } from "@/components/site/page-hero";
+import { ContactForm } from "@/components/contact/contact-form";
+import { OpenStatus } from "@/components/site/open-status";
+import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "@/components/site/brand-icons";
+import { site } from "@/lib/site";
+import { formatTime } from "@/lib/format";
+
+export const metadata: Metadata = {
+  title: "Contact",
+  description: `Find The Legends Hut at ${site.address.full}. Call ${site.phone.display}. Open daily 10 AM to 2 AM.`,
+};
+
+export default function ContactPage() {
+  return (
+    <>
+      <PageHero eyebrow="Contact" title={<>Come find <span className="text-gold">us</span></>} intro="On Old Kottawa Road, Maharagama. Call, WhatsApp, or just drop in." />
+      <section className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-2">
+        <div className="space-y-10">
+          <ul className="space-y-5">
+            <ContactRow icon={<MapPin className="size-5" />} label="Address">
+              <a href={site.mapsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-gold">{site.address.full}</a>
+            </ContactRow>
+            <ContactRow icon={<Phone className="size-5" />} label="Phone">
+              <a href={`tel:${site.phone.tel}`} className="hover:text-gold">{site.phone.display}</a>
+            </ContactRow>
+            <ContactRow icon={<WhatsAppIcon className="size-5" />} label="WhatsApp">
+              <a href={`https://wa.me/${site.phone.whatsapp}`} target="_blank" rel="noopener noreferrer" className="hover:text-gold">Message us on WhatsApp</a>
+            </ContactRow>
+            <ContactRow icon={<Mail className="size-5" />} label="Email">
+              <a href={`mailto:${site.email}`} className="break-all hover:text-gold">{site.email}</a>
+            </ContactRow>
+          </ul>
+
+          <div>
+            <h2 className="flex items-center gap-3 text-3xl font-bold">
+              <Clock className="size-6 text-gold" aria-hidden="true" /> Opening hours
+            </h2>
+            <p className="mt-2 text-sm"><OpenStatus /></p>
+            <table className="mt-4 w-full max-w-sm text-sm">
+              <tbody className="divide-y divide-white/10">
+                {site.hours.map((h) => (
+                  <tr key={h.day}>
+                    <th scope="row" className="py-2 text-left font-medium">{h.day}</th>
+                    <td className="py-2 text-right text-foreground/80 tabular-nums">
+                      {formatTime(h.open)} to {formatTime(h.close)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="flex gap-3">
+            <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-white/15 px-4 text-sm font-semibold hover:border-gold hover:text-gold">
+              <InstagramIcon className="size-4" /> Instagram
+            </a>
+            <a href={site.social.facebook} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-white/15 px-4 text-sm font-semibold hover:border-gold hover:text-gold">
+              <FacebookIcon className="size-4" /> Facebook
+            </a>
+          </div>
+        </div>
+
+        <div className="space-y-10">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-white/10">
+            <iframe
+              title="Map showing The Legends Hut on Old Kottawa Road, Maharagama"
+              src={site.mapsEmbedUrl}
+              className="absolute inset-0 size-full grayscale invert-[0.9] hue-rotate-180"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
+          <div className="rounded-lg border border-white/10 bg-card p-5 sm:p-8">
+            <h2 className="mb-6 text-3xl font-bold">Send a message</h2>
+            <ContactForm />
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function ContactRow({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
+  return (
+    <li className="flex gap-4">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-gold/50 text-gold" aria-hidden="true">
+        {icon}
+      </span>
+      <div>
+        <p className="font-display text-sm font-semibold tracking-widest text-muted-foreground uppercase">{label}</p>
+        <p className="text-lg">{children}</p>
+      </div>
+    </li>
+  );
+}

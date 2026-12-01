@@ -1,0 +1,108 @@
+import Link from "next/link";
+import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { Logo } from "@/components/site/logo";
+import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "@/components/site/brand-icons";
+import { navLinks, site } from "@/lib/site";
+
+export function Footer() {
+  return (
+    <footer className="mt-auto border-t border-white/10 bg-surface">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
+        <div className="space-y-4">
+          <Logo size={56} />
+          <p className="max-w-xs text-sm text-muted-foreground">
+            {site.kind} in Nawinna, Maharagama. Take away, private karaoke, movie and VIP
+            rooms, and birthday parties.
+          </p>
+          <div className="flex gap-2">
+            <SocialLink href={site.social.instagram} label="Instagram">
+              <InstagramIcon className="size-5" />
+            </SocialLink>
+            <SocialLink href={site.social.facebook} label="Facebook">
+              <FacebookIcon className="size-5" />
+            </SocialLink>
+            <SocialLink href={`https://wa.me/${site.phone.whatsapp}`} label="WhatsApp">
+              <WhatsAppIcon className="size-5" />
+            </SocialLink>
+          </div>
+        </div>
+
+        <div>
+          <h2 className="mb-4 text-lg font-bold text-gold">Explore</h2>
+          <ul className="grid grid-cols-2 gap-x-4 text-sm md:grid-cols-1">
+            {navLinks.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="inline-flex min-h-10 items-center text-foreground/80 hover:text-gold">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h2 className="mb-4 text-lg font-bold text-gold">Visit us</h2>
+          <ul className="space-y-3 text-sm text-foreground/80">
+            <li className="flex gap-3">
+              <MapPin className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
+              <a href={site.mapsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-gold">
+                {site.address.full}
+              </a>
+            </li>
+            <li className="flex gap-3">
+              <Phone className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
+              <a href={`tel:${site.phone.tel}`} className="hover:text-gold">
+                {site.phone.display}
+              </a>
+            </li>
+            <li className="flex gap-3">
+              <Mail className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
+              <a href={`mailto:${site.email}`} className="break-all hover:text-gold">
+                {site.email}
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 className="mb-4 text-lg font-bold text-gold">Opening hours</h2>
+          <p className="flex gap-3 text-sm text-foreground/80">
+            <Clock className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
+            <span>
+              Monday to Sunday
+              <br />
+              10 AM to 2 AM
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p>
+            © {site.name}. {site.tagline}.
+          </p>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2">
+            <li><Link href="/privacy" className="hover:text-foreground">Privacy policy</Link></li>
+            <li><Link href="/terms" className="hover:text-foreground">Terms</Link></li>
+            <li><Link href="/cancellation" className="hover:text-foreground">Cancellation policy</Link></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function SocialLink({ href, label, children }: { href: string; label: string; children: React.ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={label}
+      className="flex size-11 items-center justify-center rounded-full border border-white/15 text-foreground/80 transition-colors hover:border-gold hover:text-gold"
+    >
+      {children}
+    </a>
+  );
+}
