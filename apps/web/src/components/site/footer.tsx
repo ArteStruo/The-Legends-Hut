@@ -2,9 +2,11 @@ import Link from "next/link";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { Logo } from "@/components/site/logo";
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "@/components/site/brand-icons";
-import { navLinks, site } from "@/lib/site";
+import { navLinks, site, whatsappUrl } from "@/lib/site";
+import { hoursGroups } from "@/lib/hours";
+import type { DayHours } from "@/lib/api-types";
 
-export function Footer() {
+export function Footer({ hours }: { hours: DayHours[] }) {
   return (
     <footer className="mt-auto border-t border-white/10 bg-surface">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
@@ -21,7 +23,7 @@ export function Footer() {
             <SocialLink href={site.social.facebook} label="Facebook">
               <FacebookIcon className="size-5" />
             </SocialLink>
-            <SocialLink href={`https://wa.me/${site.phone.whatsapp}`} label="WhatsApp">
+            <SocialLink href={whatsappUrl("Hi! I have a question for The Legends Hut.")} label="WhatsApp">
               <WhatsAppIcon className="size-5" />
             </SocialLink>
           </div>
@@ -68,10 +70,12 @@ export function Footer() {
           <h2 className="mb-4 text-lg font-bold text-gold">Opening hours</h2>
           <p className="flex gap-3 text-sm text-foreground/80">
             <Clock className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
-            <span>
-              Monday to Sunday
-              <br />
-              10 AM to 2 AM
+            <span className="space-y-1">
+              {hoursGroups(hours).map((g) => (
+                <span key={g.days} className="block">
+                  {g.days}: {g.time}
+                </span>
+              ))}
             </span>
           </p>
         </div>

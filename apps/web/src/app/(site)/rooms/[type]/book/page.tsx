@@ -3,17 +3,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLeft, Tag, Users } from "lucide-react";
+import { ArrowLeft, Users } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { RoomRates } from "@/components/rooms/room-rates";
+import { RoomTag } from "@/components/rooms/room-tag";
 import { BookingForm } from "@/components/rooms/booking-form";
-import { rooms, roomsByType, type RoomType } from "@/data/rooms";
+import { rooms as staticRooms, type RoomType } from "@/data/rooms";
+import { getRooms, getSettings } from "@/lib/data";
 
 export function generateStaticParams() {
-  return rooms.map((r) => ({ type: r.type }));
+  return staticRooms.map((r) => ({ type: r.type }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/rooms/[type]/book">): Promise<Metadata> {
   const { type } = await params;
-  const room = roomsByType.get(type as RoomType);
+  const room = (await getRooms()).find((r) => r.type === (type as RoomType));
   return { title: room ? `Book the ${room.name}` : "Book a room" };
 }
 
@@ -27,7 +31,8 @@ export default function BookRoomPage({ params }: PageProps<"/rooms/[type]/book">
 
 async function BookRoom({ params }: { params: PageProps<"/rooms/[type]/book">["params"] }) {
   const { type } = await params;
-  const room = roomsByType.get(type as RoomType);
+  const [rooms, settings] = await Promise.all([getRooms(), getSettings()]);
+  const room = rooms.find((r) => r.type === (type as RoomType));
   if (!room) notFound();
 
   return (
@@ -40,19 +45,32 @@ async function BookRoom({ params }: { params: PageProps<"/rooms/[type]/book">["p
           Book the <span className="text-gold">{room.name}</span>
         </h1>
         <div className="mt-8">
-          <BookingForm room={room.type} />
+          {room.comingSoon ? (
+            <div className="rounded-lg border border-gold/50 bg-gold/5 p-6 sm:p-8">
+              <h2 className="text-3xl font-bold">Opening soon</h2>
+              <p className="mt-2 text-foreground/85">
+                The {room.name} isn&apos;t taking bookings yet. Follow us for the opening date, or book one of our other rooms now.
+              </p>
+              <Button asChild className="mt-6">
+                <Link href="/rooms">See the other rooms</Link>
+              </Button>
+            </div>
+          ) : (
+            <BookingForm room={room.type} rooms={rooms} />
+          )}
         </div>
       </div>
       <aside className="overflow-hidden rounded-lg border border-white/10 bg-card lg:sticky lg:top-24">
         <div className="relative aspect-[4/3]">
-          <Image src={room.image} alt="" fill sizes="360px" className="object-cover" />
+          <Image src={room.image} alt="" fill sizes="360px" unoptimized={room.image.endsWith(".svg")} className="object-cover" />
+          {room.tag && <RoomTag className="absolute top-3 left-3">{room.tag}</RoomTag>}
         </div>
         <div className="space-y-3 p-5 text-sm">
           <p className="text-2xl font-bold font-display uppercase">{room.name}</p>
           <p className="text-muted-foreground">{room.short}</p>
           <p className="flex items-center gap-2"><Users className="size-4 text-gold" aria-hidden="true" /> {room.capacity}</p>
-          <p className="flex items-center gap-2"><Tag className="size-4 text-gold" aria-hidden="true" /> {room.rate}</p>
         </div>
+        <RoomRates room={room} happyHours={settings.happyHours} className="rounded-none border-x-0 border-b-0" />
       </aside>
     </div>
   );

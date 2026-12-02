@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { itemsById, type MenuItem } from "@/data/menu";
+import type { MenuItem } from "@/data/menu";
 
 export type BasketLine = {
   /** itemId plus variant, so Regular and Large are separate lines. */
@@ -81,18 +81,8 @@ export const useBasket = create<BasketState>()(
       skipHydration: true,
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ lines: state.lines }),
-      // Re-price from the current menu on load and drop items that no longer exist.
-      merge: (persisted, current) => {
-        const saved = (persisted as { lines?: BasketLine[] })?.lines ?? [];
-        const lines = saved.flatMap((l) => {
-          const item = itemsById.get(l.itemId);
-          if (!item || item.available === false) return [];
-          const variant = item.variants?.find((v) => v.id === l.variantId);
-          const price = variant?.price ?? item.price;
-          return price == null ? [] : [{ ...l, unitPrice: price }];
-        });
-        return { ...current, lines };
-      },
+      // Prices are re-checked by the server at checkout; anything sold out or changed is reported there.
+      merge: (persisted, current) => ({ ...current, lines: (persisted as { lines?: BasketLine[] })?.lines ?? [] }),
     },
   ),
 );
