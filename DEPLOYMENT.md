@@ -30,44 +30,43 @@ Check that `apps/api/.env` and `apps/web/.env.local` were **not** pushed (they a
    This creates a service for the repo. Rename it `api`.
 2. In the project, **+ New → Database → PostgreSQL**. Railway creates it and its `DATABASE_URL`.
 3. Open the **api** service → **Settings**:
+   - **Root Directory:** leave empty (the Docker build needs the whole repo).
+   - **Build Command, Start Command, Pre-deploy Command:** leave all **empty**. The API is built
+     from `apps/api/Dockerfile`, which installs, builds, applies database migrations and starts
+     the server by itself. A Start Command here would override it.
+   - **Healthcheck Path:** `/health`
    - **Region:** Southeast Asia (Singapore). Put the Postgres service in the same region.
-   - **Root Directory:** leave empty (the repo root; the API is built as part of the npm workspace).
-   - **Config-as-code / Railway config file:** `/apps/api/railway.json`
-     (this sets the build command, the start command, the health check `/health`, and runs
-     database migrations before each deploy).
-4. **api service → Variables**, add:
+   - If Railway created a second service for the website (`@legends-hut/web`), delete it:
+     the website is hosted on Vercel.
+4. **api service → Variables → Raw Editor**, paste and fill in:
 
-   | Variable | Value |
-   | --- | --- |
-   | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (reference to the Postgres service) |
-   | `NODE_ENV` | `production` |
-   | `JWT_SECRET` | a new random string (see the command below) |
-   | `WEB_URL` | `https://thelegendshut.com` |
-   | `WEB_REVALIDATE_SECRET` | **exactly** the value you put in Vercel's `REVALIDATE_SECRET` |
-   | `RESEND_API_KEY` | your Resend key |
-   | `EMAIL_FROM` | `The Legends Hut <hello@thelegendshut.com>` |
-   | `EMAIL_REPLY_TO` | `thelegendshut@gmail.com` |
-   | `SEED_SUPER_ADMIN_EMAIL` | the owner's real email (used to sign in to `/admin`) |
-   | `SEED_SUPER_ADMIN_PASSWORD` | a strong password (change it after first sign-in) |
+   ```
+   RAILWAY_DOCKERFILE_PATH=apps/api/Dockerfile
+   DATABASE_URL=${{Postgres.DATABASE_URL}}
+   NODE_ENV=production
+   JWT_SECRET=<new random string>
+   WEB_URL=https://thelegendshut.com
+   WEB_REVALIDATE_SECRET=<exactly the value of REVALIDATE_SECRET in Vercel>
+   RESEND_API_KEY=<your Resend key>
+   EMAIL_FROM=The Legends Hut <hello@thelegendshut.com>
+   EMAIL_REPLY_TO=thelegendshut@gmail.com
+   SEED_SUPER_ADMIN_EMAIL=<the owner's real email>
+   SEED_SUPER_ADMIN_PASSWORD=<a strong password>
+   SEED_ON_START=true
+   ```
 
-   Don't set `PORT`; Railway provides it.
-
-   Generate random secrets on your computer:
+   `Postgres` must match the database service's name on the canvas. Don't set `PORT`;
+   Railway provides it. Generate each random string on your computer:
    ```
    node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
    ```
 
-5. **Deploy** (Railway usually starts on its own). Watch **Deployments → logs** until it says
-   `Nest application successfully started`. The pre-deploy step creates the tables.
+5. **Deploy** (the "Apply changes" bar → Deploy). In **Deployments → View logs** you should see
+   `All migrations have been successfully applied`, `Menu: 156 new items`,
+   `Super admin: created ...` and finally `Nest application successfully started`.
 
-6. **Load the menu, rooms, settings and the owner account (once only).**
-   In the api service: **Settings → Deploy → Pre-deploy command**, temporarily change it to:
-   ```
-   npm run db:deploy -w @legends-hut/api && npm run db:seed -w @legends-hut/api
-   ```
-   Redeploy, check the logs show `Menu: 156 new items` and `Super admin: created ...`,
-   then **change it back** to `npm run db:deploy -w @legends-hut/api` and save.
-   (Seeding again later would re-add menu items staff have deleted.)
+6. **Turn the seed off.** In Variables, delete `SEED_ON_START` (or set it to `false`) and apply.
+   Seeding again later would re-add menu items staff have deleted.
 
 7. **Give the API its address.** api service → **Settings → Networking → Custom Domain →**
    `api.thelegendshut.com`. Railway shows a CNAME record; add it at your domain's DNS
