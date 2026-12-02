@@ -1,0 +1,17 @@
+# Keep the Docker build context small and free of secrets.
+.git
+**/node_modules
+**/.env
+**/.env.*
+!**/.env.example
+apps/web/.next
+apps/web/public
+apps/api/dist
+apps/api/src/generated
+apps/api/.agents
+apps/api/.claude
+apps/api/.windsurf
+**/*.tsbuildinfo
+.claude
+design-system
+docs
