@@ -1,6 +1,7 @@
-# The Legends Hut API, built from the repo root (npm workspaces):
-#   docker build -f apps/api/Dockerfile -t legends-hut-api .
-# On Railway, set the service variable RAILWAY_DOCKERFILE_PATH=apps/api/Dockerfile.
+# The Legends Hut API (apps/api), built from the repo root (npm workspaces):
+#   docker build -t legends-hut-api .
+# Railway uses this file automatically because it sits at the repo root.
+# The website (apps/web) is deployed on Vercel, which ignores this file.
 
 FROM node:24-slim
 
@@ -22,7 +23,7 @@ COPY apps/api apps/api
 COPY apps/web/src/data apps/web/src/data
 
 WORKDIR /app/apps/api
-RUN npx prisma generate && npx nest build
+RUN npm run build
 
 ENV NODE_ENV=production
 EXPOSE 4000

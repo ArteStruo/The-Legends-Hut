@@ -31,9 +31,11 @@ Check that `apps/api/.env` and `apps/web/.env.local` were **not** pushed (they a
 2. In the project, **+ New → Database → PostgreSQL**. Railway creates it and its `DATABASE_URL`.
 3. Open the **api** service → **Settings**:
    - **Root Directory:** leave empty (the Docker build needs the whole repo).
-   - **Build Command, Start Command, Pre-deploy Command:** leave all **empty**. The API is built
-     from `apps/api/Dockerfile`, which installs, builds, applies database migrations and starts
-     the server by itself. A Start Command here would override it.
+   - **Build Command, Start Command, Pre-deploy Command:** leave all **empty**. Railway builds the
+     API from the `Dockerfile` at the repo root, which installs, builds, applies database
+     migrations and starts the server by itself. A Start Command here would override it.
+     The build log should start with Docker steps (`FROM node:24-slim`); if it shows
+     `npm run build` building the website too, Railway didn't use the Dockerfile.
    - **Healthcheck Path:** `/health`
    - **Region:** Southeast Asia (Singapore). Put the Postgres service in the same region.
    - If Railway created a second service for the website (`@legends-hut/web`), delete it:
@@ -41,7 +43,6 @@ Check that `apps/api/.env` and `apps/web/.env.local` were **not** pushed (they a
 4. **api service → Variables → Raw Editor**, paste and fill in:
 
    ```
-   RAILWAY_DOCKERFILE_PATH=apps/api/Dockerfile
    DATABASE_URL=${{Postgres.DATABASE_URL}}
    NODE_ENV=production
    JWT_SECRET=<new random string>
