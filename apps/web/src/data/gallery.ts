@@ -8,4 +8,5 @@ export const gallery = [
   { src: "/images/garden-salad.jpg", alt: "Creamy vegetable salad topped with parsley", w: 2000, h: 1334 },
   { src: "/images/interior-balcony.jpg", alt: "Upstairs balcony seating beside the music poster wall", w: 2000, h: 1334 },
   { src: "/images/batter-fried-cashew.jpg", alt: "Batter-fried bites next to a bowl of devilled cashews", w: 2000, h: 1334 },
+  { src: "/images/VipRoom.jpg", alt: "The VIP Room with its private dining area", w: 2000, h: 1334 },
 ] as const;

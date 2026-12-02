@@ -1,0 +1,320 @@
+// The Legends Hut data model (project plan, section 5).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Staff ----------
+
+enum Role {
+  ADMIN
+  SUPER_ADMIN
+}
+
+model User {
+  id           String     @id @default(cuid())
+  name         String
+  email        String     @unique
+  passwordHash String
+  role         Role       @default(ADMIN)
+  isActive     Boolean    @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  auditLogs    AuditLog[]
+}
+
+// ---------- Menu ----------
+
+model MenuSection {
+  id         String         @id
+  name       String
+  sortOrder  Int            @default(0)
+  categories MenuCategory[]
+}
+
+model MenuCategory {
+  id        String      @id
+  sectionId String
+  section   MenuSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  name      String
+  note      String?
+  sortOrder Int         @default(0)
+  isVisible Boolean     @default(true)
+  items     MenuItem[]
+}
+
+model MenuItem {
+  id          String        @id
+  categoryId  String
+  category    MenuCategory  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  /// LKR. Null with no variants means "ask in store" (not orderable).
+  price       Int?
+  tags        String[]      @default([])
+  image       String?
+  isAvailable Boolean       @default(true)
+  isPopular   Boolean       @default(false)
+  sortOrder   Int           @default(0)
+  variants    MenuVariant[]
+  updatedAt   DateTime      @updatedAt
+
+  @@index([categoryId, sortOrder])
+}
+
+model MenuVariant {
+  id        String   @id @default(cuid())
+  itemId    String
+  item      MenuItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  /// Stable slug used by baskets, e.g. "regular", "large"
+  key       String
+  label     String
+  price     Int
+  sortOrder Int      @default(0)
+
+  @@unique([itemId, key])
+}
+
+// ---------- Orders ----------
+
+enum OrderType {
+  TAKEAWAY
+  DELIVERY
+}
+
+enum OrderStatus {
+  PLACED
+  CONFIRMED
+  PREPARING
+  READY
+  OUT_FOR_DELIVERY
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  PAY_AT_PICKUP
+  CASH_ON_DELIVERY
+  PAYHERE
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  REFUNDED
+}
+
+model Order {
+  id            String        @id @default(cuid())
+  orderNumber   String        @unique
+  trackingToken String        @unique
+  type          OrderType     @default(TAKEAWAY)
+  status        OrderStatus   @default(PLACED)
+  customerName  String
+  phone         String
+  email         String
+  pickupTime    String
+  notes         String?
+  subtotal      Int
+  total         Int
+  paymentMethod PaymentMethod @default(PAY_AT_PICKUP)
+  paymentStatus PaymentStatus @default(UNPAID)
+  cancelReason  String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  items         OrderItem[]
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id           String  @id @default(cuid())
+  orderId      String
+  order        Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId   String?
+  nameSnapshot String
+  variantLabel String?
+  unitPrice    Int
+  qty          Int
+}
+
+// ---------- Rooms ----------
+
+enum RoomType {
+  KARAOKE
+  MOVIE
+  VIP
+}
+
+enum RoomStatus {
+  ACTIVE
+  MAINTENANCE
+}
+
+model Room {
+  type                 RoomType      @id
+  slug                 String        @unique
+  name                 String
+  tag                  String?
+  comingSoon           Boolean       @default(false)
+  status               RoomStatus    @default(ACTIVE)
+  short                String
+  description          String
+  capacity             String
+  features             String[]      @default([])
+  image                String
+  minimumBill          Int
+  includedHours        Int
+  extraHourRate        Int
+  happyHourMinimumBill Int
+  sortOrder            Int           @default(0)
+  bookings             RoomBooking[]
+  blocks               RoomBlock[]
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+  CANCELLED
+  COMPLETED
+  EXPIRED
+}
+
+/// Overlapping PENDING/CONFIRMED bookings for the same room are rejected by a
+/// Postgres exclusion constraint added in the migration (see migration SQL).
+model RoomBooking {
+  id             String        @id @default(cuid())
+  reference      String        @unique
+  roomType       RoomType
+  room           Room          @relation(fields: [roomType], references: [type])
+  startAt        DateTime
+  endAt          DateTime
+  durationHours  Int
+  guests         Int
+  customerName   String
+  phone          String
+  /// Optional for bookings staff enter for phone or walk-in customers.
+  email          String?
+  notes          String?
+  status         BookingStatus @default(PENDING)
+  decisionReason String?
+  decisionNote   String?
+  decidedById    String?
+  decidedAt      DateTime?
+  expiresAt      DateTime?
+  source         String        @default("WEBSITE")
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([roomType, startAt])
+  @@index([status, createdAt])
+}
+
+model RoomBlock {
+  id        String   @id @default(cuid())
+  roomType  RoomType
+  room      Room     @relation(fields: [roomType], references: [type])
+  startAt   DateTime
+  endAt     DateTime
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@index([roomType, startAt])
+}
+
+// ---------- Enquiries ----------
+
+enum InboxStatus {
+  NEW
+  IN_PROGRESS
+  HANDLED
+}
+
+model PartyEnquiry {
+  id        String      @id @default(cuid())
+  reference String      @unique
+  occasion  String
+  date      String
+  guests    Int
+  name      String
+  phone     String
+  email     String
+  message   String?
+  status    InboxStatus @default(NEW)
+  staffNote String?
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model ContactMessage {
+  id        String      @id @default(cuid())
+  reference String      @unique
+  name      String
+  email     String
+  phone     String?
+  message   String
+  status    InboxStatus @default(NEW)
+  staffNote String?
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@index([status, createdAt])
+}
+
+// ---------- Settings, audit, email ----------
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String?
+  before    Json?
+  after     Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+  LOGGED
+}
+
+model EmailOutbox {
+  id         String      @id @default(cuid())
+  template   String
+  to         String
+  subject    String
+  html       String
+  text       String
+  status     EmailStatus @default(PENDING)
+  attempts   Int         @default(0)
+  lastError  String?
+  providerId String?
+  sendAfter  DateTime    @default(now())
+  sentAt     DateTime?
+  createdAt  DateTime    @default(now())
+
+  @@index([status, sendAfter])
+}

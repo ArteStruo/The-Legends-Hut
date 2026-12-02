@@ -1,79 +1,66 @@
 "use client";
 
-/**
- * TEMPORARY front-end order store. Until the NestJS API exists, placed orders
- * are kept in this browser's localStorage so the confirmation and tracking
- * pages can be built and tested. Replace placeOrder/getOrder with API calls.
- */
-
+import { api } from "@/lib/client-api";
+import type { OrderStatus } from "@/lib/api-types";
 import type { BasketLine } from "@/store/basket";
 
-export type OrderStatus =
-  | "PLACED"
-  | "CONFIRMED"
-  | "PREPARING"
-  | "READY"
-  | "OUT_FOR_DELIVERY"
-  | "COMPLETED"
-  | "CANCELLED";
+export type { OrderStatus };
 
-export type Order = {
-  token: string;
+export type TrackedOrder = {
   orderNumber: string;
-  type: "TAKEAWAY" | "DELIVERY";
   status: OrderStatus;
-  customer: { name: string; phone: string; email: string };
+  type: "TAKEAWAY" | "DELIVERY";
+  firstName: string;
+  pickupTime: string;
+  pickupEstimate: string;
+  notes: string | null;
+  total: number;
+  paymentMethod: "PAY_AT_PICKUP" | "CASH_ON_DELIVERY" | "PAYHERE";
+  cancelReason: string | null;
+  createdAt: string;
+  updatedAt: string;
+  items: { id: string; name: string; variantLabel: string | null; unitPrice: number; qty: number }[];
+};
+
+/** Places a take away order. The server re-prices every line from the live menu. */
+export function placeOrder(input: {
+  name: string;
+  phone: string;
+  email: string;
   pickupTime: string;
   notes?: string;
   lines: BasketLine[];
-  subtotal: number;
-  total: number;
-  paymentMethod: "PAY_AT_PICKUP";
-  createdAt: string;
-};
-
-const KEY = "lh-orders";
-
-function readAll(): Record<string, Order> {
-  try {
-    return JSON.parse(localStorage.getItem(KEY) ?? "{}");
-  } catch {
-    return {};
-  }
+}) {
+  return api<{ token: string; orderNumber: string }>("/orders", {
+    body: {
+      name: input.name,
+      phone: input.phone,
+      email: input.email,
+      pickupTime: input.pickupTime,
+      notes: input.notes,
+      lines: input.lines.map((l) => ({ itemId: l.itemId, variantId: l.variantId, qty: l.qty })),
+    },
+  });
 }
 
-function randomToken() {
-  const bytes = new Uint8Array(16);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+export function trackOrder(token: string, signal?: AbortSignal) {
+  return api<TrackedOrder>(`/orders/track/${encodeURIComponent(token)}`, { signal });
 }
 
-export async function placeOrder(
-  input: Omit<Order, "token" | "orderNumber" | "status" | "createdAt">,
-): Promise<Order> {
-  await new Promise((r) => setTimeout(r, 600));
-  const order: Order = {
-    ...input,
-    token: randomToken(),
-    orderNumber: `LH-${String(Date.now()).slice(-6)}`,
-    status: "PLACED",
-    createdAt: new Date().toISOString(),
-  };
-  try {
-    localStorage.setItem(KEY, JSON.stringify({ ...readAll(), [order.token]: order }));
-  } catch {
-    // Storage unavailable: the confirmation page will show a fallback.
-  }
-  return order;
+export function requestBooking(body: Record<string, unknown>) {
+  return api<{ reference: string; status: string }>("/bookings", { body });
 }
 
-export function getOrder(token: string): Order | null {
-  return readAll()[token] ?? null;
+export function sendPartyEnquiry(body: Record<string, unknown>) {
+  return api<{ reference: string }>("/party-enquiries", { body });
 }
 
-/** Simulates a form submission until the API endpoints exist. */
-export async function submitRequest(kind: "booking" | "enquiry" | "contact", data: unknown) {
-  await new Promise((r) => setTimeout(r, 700));
-  if (process.env.NODE_ENV === "development") console.info(`[mock ${kind}]`, data);
-  return { reference: `${kind.slice(0, 2).toUpperCase()}-${String(Date.now()).slice(-6)}` };
+export function sendContactMessage(body: Record<string, unknown>) {
+  return api<{ reference: string }>("/contact", { body });
+}
+
+export type Availability = { open: number; close: number; bookable: boolean; busy: { from: number; to: number }[] };
+
+export function roomAvailability(room: string, date: string, signal?: AbortSignal) {
+  return api<Availability>(`/bookings/availability?room=${room}&date=${date}`, { signal });
 }

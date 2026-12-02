@@ -19,18 +19,26 @@ import { site } from "@/lib/site";
 import { basketTotals, useBasket } from "@/store/basket";
 import { cn } from "@/lib/utils";
 import { useBasketHydrated, useIsClient } from "@/lib/use-client";
+import { isOpenAt, openingLabel } from "@/lib/hours";
+import { useSettings } from "@/components/site/settings-provider";
+import { applyFieldErrors, ApiError } from "@/lib/client-api";
+import type { DayHours } from "@/lib/api-types";
 
 /** Pickup slots every 15 minutes for the next few hours, within opening hours. */
-function buildPickupSlots(now = new Date()) {
-  const slots: { value: string; label: string }[] = [{ value: "ASAP", label: `As soon as possible (about ${site.pickupEstimate})` }];
+function buildPickupSlots(hours: DayHours[], pickupEstimate: string, now = new Date()) {
+  const slots: { value: string; label: string }[] = [
+    {
+      value: "ASAP",
+      label: isOpenAt(hours, now) ? `As soon as possible (about ${pickupEstimate})` : `As soon as we open at ${openingLabel(hours, now)}`,
+    },
+  ];
   const start = new Date(now.getTime() + 45 * 60_000);
   start.setMinutes(Math.ceil(start.getMinutes() / 15) * 15, 0, 0);
   const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: site.timeZone, hour: "numeric", minute: "2-digit", hour12: true });
-  const hourIn = new Intl.DateTimeFormat("en-GB", { timeZone: site.timeZone, hour: "2-digit", hourCycle: "h23" });
-  for (let t = start.getTime(); slots.length < 17; t += 15 * 60_000) {
+  // Up to 16 slots over the next 24 hours, skipping times we're closed.
+  for (let t = start.getTime(), n = 0; slots.length < 17 && n < 96; t += 15 * 60_000, n++) {
     const d = new Date(t);
-    const h = Number(hourIn.format(d));
-    if (h >= 2 && h < 10) continue; // closed between 2 AM and 10 AM
+    if (!isOpenAt(hours, d)) continue;
     slots.push({ value: d.toISOString(), label: fmt.format(d).toUpperCase() });
   }
   return slots;
@@ -42,11 +50,13 @@ export function CheckoutForm() {
   const { count, subtotal } = basketTotals(lines);
   const hydrated = useBasketHydrated();
   const isClient = useIsClient();
-  const slots = useMemo(() => (isClient ? buildPickupSlots() : []), [isClient]);
+  const { hours, pickupEstimate, orderingEnabled } = useSettings();
+  const slots = useMemo(() => (isClient ? buildPickupSlots(hours, pickupEstimate) : []), [isClient, hours, pickupEstimate]);
 
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<CheckoutValues>({
     resolver: zodResolver(checkoutSchema),
@@ -60,26 +70,36 @@ export function CheckoutForm() {
   const onSubmit = async (values: CheckoutValues) => {
     if (lines.length === 0) return;
     try {
-      const pickupLabel = slots.find((s) => s.value === values.pickupTime)?.label ?? values.pickupTime;
       const order = await placeOrder({
-        type: values.orderType,
-        customer: { name: values.name, phone: values.phone, email: values.email },
-        pickupTime: values.pickupTime === "ASAP" ? "As soon as possible" : pickupLabel,
+        name: values.name,
+        phone: values.phone,
+        email: values.email,
+        pickupTime: values.pickupTime,
         notes: values.notes,
         lines,
-        subtotal,
-        total: subtotal,
-        paymentMethod: values.paymentMethod,
       });
       clear();
       router.push(`/order/${order.token}`);
-    } catch {
-      toast.error("We couldn't place your order. Please try again or call us.");
+    } catch (e) {
+      if (applyFieldErrors(e, setError, ["name", "phone", "email", "pickupTime", "notes"])) return;
+      const message = e instanceof ApiError ? e.message : "We couldn't place your order. Please try again or call us.";
+      toast.error(message, { duration: 8000 });
     }
   };
 
   if (!hydrated) {
     return <div className="h-96 animate-pulse rounded-lg bg-card" aria-busy="true" aria-label="Loading your basket" />;
+  }
+
+  if (!orderingEnabled) {
+    return (
+      <div className="rounded-lg border border-gold/50 bg-gold/5 px-6 py-16 text-center">
+        <h2 className="text-3xl font-bold">Online ordering is paused</h2>
+        <p className="mt-2 text-muted-foreground">
+          Please call us on <a href={`tel:${site.phone.tel}`} className="text-gold hover:underline">{site.phone.display}</a> to order.
+        </p>
+      </div>
+    );
   }
 
   if (lines.length === 0) {

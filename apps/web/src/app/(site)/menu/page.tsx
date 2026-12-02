@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { Bike, Clock, ShoppingBag } from "lucide-react";
 import { PageHero } from "@/components/site/page-hero";
 import { MenuBrowser } from "@/components/menu/menu-browser";
-import { menu } from "@/data/menu";
-import { site } from "@/lib/site";
+import { getMenu, getSettings } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Menu",
@@ -11,7 +10,8 @@ export const metadata: Metadata = {
     "The Legends Hut menu: soups, devilled dishes, fried rice, biriyani, grills, sizzling platters, desserts, mojitos and fresh juice. Order online for take away.",
 };
 
-export default function MenuPage() {
+export default async function MenuPage() {
+  const [menu, settings] = await Promise.all([getMenu(), getSettings()]);
   return (
     <>
       <PageHero
@@ -24,9 +24,9 @@ export default function MenuPage() {
             <ShoppingBag className="size-4 text-gold" aria-hidden="true" /> Take away, pay at pickup
           </li>
           <li className="flex items-center gap-2">
-            <Clock className="size-4 text-gold" aria-hidden="true" /> Ready in about {site.pickupEstimate}
+            <Clock className="size-4 text-gold" aria-hidden="true" /> Ready in about {settings.pickupEstimate}
           </li>
-          {!site.features.delivery && (
+          {!settings.deliveryEnabled && (
             <li className="flex items-center gap-2">
               <Bike className="size-4 text-gold" aria-hidden="true" /> Delivery coming soon
             </li>

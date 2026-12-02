@@ -1,0 +1,14 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": {
+    "builder": "RAILPACK",
+    "buildCommand": "npm ci --include=dev && npm run db:generate -w @legends-hut/api && npm run build -w @legends-hut/api",
+    "watchPatterns": ["apps/api/**", "apps/web/src/data/**", "package.json", "package-lock.json"]
+  },
+  "deploy": {
+    "preDeployCommand": ["npm run db:deploy -w @legends-hut/api"],
+    "startCommand": "npm run start:prod -w @legends-hut/api",
+    "healthcheckPath": "/health",
+    "restartPolicyType": "ON_FAILURE"
+  }
+}

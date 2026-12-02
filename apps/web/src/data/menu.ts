@@ -136,7 +136,7 @@ export const menu: MenuSection[] = [
         ["Seafood Fried Rice", null, regLarge(1600, 2950)],
         ["Mixed Fried Rice", null, regLarge(1800, 3350)],
         [
-          "The Legend Hot Fried Rice",
+          "The Legends Hut Special Fried Rice",
           null,
           { tags: S, popular: true, ...regLarge(2000, 3750) },
         ],

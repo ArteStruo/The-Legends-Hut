@@ -29,17 +29,22 @@ export const site = {
     instagram: "https://www.instagram.com/the.legends.hut",
     facebook: "https://www.facebook.com/share/1LsXAQJMgy/",
   },
-  /** Opening hours, 24h clock. A close earlier than open means past midnight. */
+  /** Opening hours, 24h clock. A close earlier than open means past midnight ("00:00" = midnight). */
   hours: [
-    { day: "Monday", open: "10:00", close: "02:00" },
-    { day: "Tuesday", open: "10:00", close: "02:00" },
-    { day: "Wednesday", open: "10:00", close: "02:00" },
-    { day: "Thursday", open: "10:00", close: "02:00" },
+    { day: "Monday", open: "10:00", close: "00:00" },
+    { day: "Tuesday", open: "10:00", close: "00:00" },
+    { day: "Wednesday", open: "10:00", close: "00:00" },
+    { day: "Thursday", open: "10:00", close: "00:00" },
     { day: "Friday", open: "10:00", close: "02:00" },
     { day: "Saturday", open: "10:00", close: "02:00" },
-    { day: "Sunday", open: "10:00", close: "02:00" },
+    { day: "Sunday", open: "10:00", close: "00:00" },
   ],
-  hoursSummary: "Open daily, 10 AM to 2 AM",
+  /** Grouped hours for compact display. Keep in step with `hours`. */
+  hoursGroups: [
+    { days: "Sunday to Thursday", short: "Sun to Thu", time: "10 AM to 12 AM" },
+    { days: "Friday and Saturday", short: "Fri and Sat", time: "10 AM to 2 AM" },
+  ],
+  hoursSummary: "Open daily from 10 AM, until 2 AM on Fridays and Saturdays",
   timeZone: "Asia/Colombo",
   features: {
     onlineOrdering: true,
@@ -58,3 +63,15 @@ export const navLinks = [
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ] as const;
+
+/** Opens a WhatsApp chat with the restaurant, optionally with a message already typed. */
+export function whatsappUrl(text?: string) {
+  return `https://wa.me/${site.phone.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+}
+
+/** Opens a WhatsApp chat with a customer's Sri Lankan mobile number (staff use). */
+export function whatsappTo(phone: string, text?: string) {
+  const digits = phone.replace(/\D/g, "").replace(/^0094/, "94").replace(/^0/, "94");
+  const number = digits.startsWith("94") ? digits : `94${digits}`;
+  return `https://wa.me/${number}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+}

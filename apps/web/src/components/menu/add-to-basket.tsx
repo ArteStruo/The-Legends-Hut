@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { isOrderable, type MenuItem } from "@/data/menu";
 import { formatLKR } from "@/lib/format";
-import { site } from "@/lib/site";
+import { useSettings } from "@/components/site/settings-provider";
 import { useBasket } from "@/store/basket";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +14,7 @@ export function AddToBasket({ item, className }: { item: MenuItem; className?: s
   const add = useBasket((s) => s.add);
   const setOpen = useBasket((s) => s.setOpen);
   const [variantId, setVariantId] = useState(item.variants?.[0]?.id);
+  const { orderingEnabled } = useSettings();
 
   if (!isOrderable(item)) {
     return (
@@ -23,7 +24,7 @@ export function AddToBasket({ item, className }: { item: MenuItem; className?: s
     );
   }
 
-  if (!site.features.onlineOrdering) return null;
+  if (!orderingEnabled) return null;
 
   const variant = item.variants?.find((v) => v.id === variantId);
 

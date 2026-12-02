@@ -4,15 +4,17 @@ import { PageHero } from "@/components/site/page-hero";
 import { ContactForm } from "@/components/contact/contact-form";
 import { OpenStatus } from "@/components/site/open-status";
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "@/components/site/brand-icons";
-import { site } from "@/lib/site";
+import { site, whatsappUrl } from "@/lib/site";
+import { getSettings } from "@/lib/data";
 import { formatTime } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: `Find The Legends Hut at ${site.address.full}. Call ${site.phone.display}. Open daily 10 AM to 2 AM.`,
+  description: `Find The Legends Hut at ${site.address.full}. Call ${site.phone.display}. Open daily from 10 AM, until 12 AM Sunday to Thursday and 2 AM on Fridays and Saturdays.`,
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const settings = await getSettings();
   return (
     <>
       <PageHero title={<>Come find <span className="text-gold">us</span></>} intro="On Old Kottawa Road, Maharagama. Call, WhatsApp, or just drop in." image="/images/exterior-night.jpg" />
@@ -26,7 +28,7 @@ export default function ContactPage() {
               <a href={`tel:${site.phone.tel}`} className="inline-flex min-h-11 items-center hover:text-gold">{site.phone.display}</a>
             </ContactRow>
             <ContactRow icon={<WhatsAppIcon className="size-5" />} label="WhatsApp">
-              <a href={`https://wa.me/${site.phone.whatsapp}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center hover:text-gold">Message us on WhatsApp</a>
+              <a href={whatsappUrl("Hi! I have a question for The Legends Hut.")} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center hover:text-gold">Message us on WhatsApp</a>
             </ContactRow>
             <ContactRow icon={<Mail className="size-5" />} label="Email">
               <a href={`mailto:${site.email}`} className="inline-flex min-h-11 items-center break-all hover:text-gold">{site.email}</a>
@@ -40,7 +42,7 @@ export default function ContactPage() {
             <p className="mt-2 text-sm"><OpenStatus /></p>
             <table className="mt-4 w-full max-w-sm text-sm">
               <tbody className="divide-y divide-white/10">
-                {site.hours.map((h) => (
+                {settings.hours.map((h) => (
                   <tr key={h.day}>
                     <th scope="row" className="py-2 text-left font-medium">{h.day}</th>
                     <td className="py-2 text-right text-foreground/80 tabular-nums">

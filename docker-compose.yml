@@ -1,0 +1,16 @@
+# Local development database. Production uses a managed Postgres (see the project plan).
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: legends-hut-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: legends
+      POSTGRES_PASSWORD: legends_dev
+      POSTGRES_DB: legends_hut
+    ports:
+      - "5433:5432"
+    volumes:
+      - legends-hut-db:/var/lib/postgresql/data
+volumes:
+  legends-hut-db:

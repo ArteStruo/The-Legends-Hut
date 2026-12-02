@@ -8,13 +8,16 @@ import { WordHighlight } from "@/components/site/word-highlight";
 import { OpenStatus } from "@/components/site/open-status";
 import { AddToBasket, ItemPrice } from "@/components/menu/add-to-basket";
 import { TagBadges } from "@/components/menu/tag-badges";
-import { popularItems } from "@/data/menu";
-import { rooms } from "@/data/rooms";
+import { getMenu, getRooms, getSettings } from "@/lib/data";
 import { site } from "@/lib/site";
+import { formatLKR } from "@/lib/format";
+import { RoomTag } from "@/components/rooms/room-tag";
 
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [menu, rooms, settings] = await Promise.all([getMenu(), getRooms(), getSettings()]);
+  const popularItems = menu.flatMap((s) => s.categories.flatMap((c) => c.items)).filter((i) => i.popular);
   const featured = popularItems.filter((i) => i.image);
   const more = popularItems.filter((i) => !i.image);
 
@@ -38,12 +41,12 @@ export default function HomePage() {
       postalCode: site.address.postalCode,
       addressCountry: "LK",
     },
-    openingHoursSpecification: {
+    openingHoursSpecification: settings.hours.map((h) => ({
       "@type": "OpeningHoursSpecification",
-      dayOfWeek: site.hours.map((h) => h.day),
-      opens: "10:00",
-      closes: "02:00",
-    },
+      dayOfWeek: h.day,
+      opens: h.open,
+      closes: h.close,
+    })),
     sameAs: [site.social.instagram, site.social.facebook],
   };
 
@@ -70,7 +73,7 @@ export default function HomePage() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/75 to-background/10" />
         <div className="mx-auto w-full max-w-6xl px-4 pt-48 pb-12 sm:px-6 sm:pb-16">
           <h1 className="enter max-w-4xl text-[clamp(3rem,8.5vw,6.5rem)] font-extrabold">
-            Family restaurant on <span className="text-gold">Old Kottawa Road</span>
+            Family & BYOB restaurant on <span className="text-gold">Old Kottawa Road</span>
           </h1>
           <p className="enter mt-3 font-display text-2xl font-semibold tracking-wide uppercase sm:text-3xl" style={delay(80)}>
             Where champions dine
@@ -107,7 +110,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <VisitSection />
+      <VisitSection hours={settings.hours} />
 
       {/* Popular dishes */}
       <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
@@ -176,13 +179,13 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
           <SectionHeading
             title="Your room, your rules"
-            intro="Karaoke, a private movie night or a VIP dinner. Send a request and our team confirms by email."
+            intro="Karaoke, a private movie night or a VIP dinner. No room charge: your food and drinks cover the room."
           />
           <ul className="mt-10 grid gap-5 md:grid-cols-3">
             {rooms.map((room) => (
               <li key={room.type}>
                 <Link
-                  href={`/rooms/${room.type}/book`}
+                  href={room.comingSoon ? `/rooms#${room.type}` : `/rooms/${room.type}/book`}
                   className="card-lift group relative isolate flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-lg border border-white/10 p-5 md:aspect-[4/5]"
                 >
                   <Image
@@ -190,15 +193,20 @@ export default function HomePage() {
                     alt=""
                     fill
                     sizes="(min-width: 768px) 33vw, 100vw"
+                    unoptimized={room.image.endsWith(".svg")}
                     className="photo-zoom -z-20 object-cover"
                   />
                   <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/60 to-transparent" />
+                  {room.tag && <RoomTag className="absolute top-4 left-4">{room.tag}</RoomTag>}
                   <p className="flex items-center gap-2 text-sm text-foreground/85">
                     <Users className="size-4 text-gold" aria-hidden="true" /> {room.capacity}
                   </p>
                   <h3 className="mt-2 text-3xl font-bold">{room.name}</h3>
+                  <p className="mt-1 text-foreground/85">
+                    {formatLKR(room.pricing.minimumBill)} minimum bill · {room.pricing.includedHours} hours
+                  </p>
                   <span className="mt-3 inline-flex items-center gap-2 font-semibold text-gold">
-                    Request a booking
+                    {room.comingSoon ? "See what's coming" : "Request a booking"}
                     <ArrowRight className="size-4 transition-transform group-hover:translate-x-[3px]" aria-hidden="true" />
                   </span>
                 </Link>
@@ -215,7 +223,7 @@ export default function HomePage() {
         </h2>
         <WordHighlight
           className="mt-8 max-w-5xl font-display text-[clamp(2rem,4.6vw,3.75rem)] leading-[1.08] font-semibold uppercase"
-          text="Downstairs, woven lanterns glow over the garden tables. Upstairs, the walls belong to the legends of music. Bring the family, bring the team, and stay late: we're open until 2 AM every night."
+          text="Downstairs, woven lanterns glow over the garden tables. Upstairs, the walls belong to the legends of music. Bring the family, bring the team, and stay late: we're open until late night every night."
         />
         <div className="mt-10 flex flex-wrap gap-3">
           <Button asChild variant="outline">

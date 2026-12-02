@@ -11,7 +11,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Field, fieldAria, selectClass } from "@/components/forms/field";
 import { RequestSuccess } from "@/components/forms/request-success";
 import { partyEnquirySchema, type PartyEnquiryValues } from "@/lib/validation";
-import { submitRequest } from "@/lib/orders";
+import { sendPartyEnquiry } from "@/lib/orders";
+import { applyFieldErrors, ApiError } from "@/lib/client-api";
 import { site } from "@/lib/site";
 import { colomboToday, useIsClient } from "@/lib/use-client";
 
@@ -25,6 +26,7 @@ export function PartyEnquiryForm() {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<PartyEnquiryValues>({
     resolver: zodResolver(partyEnquirySchema),
@@ -33,18 +35,18 @@ export function PartyEnquiryForm() {
 
   const onSubmit = async (values: PartyEnquiryValues) => {
     try {
-      // TODO(api): POST /parties/enquiries, which emails staff and lists it in the admin inbox.
-      const { reference } = await submitRequest("enquiry", values);
+      const { reference } = await sendPartyEnquiry({ ...values, guests: Number(values.guests) });
       setDone({ reference, name: values.name });
-    } catch {
-      toast.error("We couldn't send your enquiry. Please try again or call us.");
+    } catch (e) {
+      if (applyFieldErrors(e, setError, ["occasion", "date", "guests", "name", "phone", "email", "message"])) return;
+      toast.error(e instanceof ApiError ? e.message : "We couldn't send your enquiry. Please try again or call us.");
     }
   };
 
   if (done) {
     return (
       <RequestSuccess title="Enquiry sent" reference={done.reference}>
-        <p>Thanks, {done.name.split(" ")[0]}. Our party team will call or email you to plan the details.</p>
+        <p>Thanks, {done.name.split(" ")[0]}. We&apos;ve emailed you a copy, and our party team will be in touch shortly to plan the details.</p>
         <p>Can&apos;t wait? Call us on {site.phone.display}.</p>
       </RequestSuccess>
     );

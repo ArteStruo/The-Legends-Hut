@@ -3,10 +3,11 @@ import { Button } from "@/components/ui/button";
 import { OpenStatus } from "@/components/site/open-status";
 import { WhatsAppIcon } from "@/components/site/brand-icons";
 import { formatTime } from "@/lib/format";
-import { site } from "@/lib/site";
+import { site, whatsappUrl } from "@/lib/site";
+import type { DayHours } from "@/lib/api-types";
 
 /** Home screen 2: where we are and when we're open. */
-export function VisitSection() {
+export function VisitSection({ hours }: { hours: DayHours[] }) {
   return (
     <section id="visit" aria-labelledby="visit-h" className="scroll-mt-20 border-b border-white/10">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
@@ -47,7 +48,7 @@ export function VisitSection() {
                 <h3 className="text-xl font-bold text-gold">Hours</h3>
                 <table className="mt-2 w-full text-base">
                   <tbody>
-                    {site.hours.map((h) => (
+                    {hours.map((h) => (
                       <tr key={h.day}>
                         <th scope="row" className="py-0.5 pr-3 text-left font-normal text-foreground/80">
                           {h.day.slice(0, 3)}
@@ -68,7 +69,7 @@ export function VisitSection() {
                 </a>
               </Button>
               <Button asChild variant="outline">
-                <a href={`https://wa.me/${site.phone.whatsapp}`} target="_blank" rel="noopener noreferrer">
+                <a href={whatsappUrl("Hi! I have a question for The Legends Hut.")} target="_blank" rel="noopener noreferrer">
                   <WhatsAppIcon className="size-4" /> WhatsApp us
                 </a>
               </Button>

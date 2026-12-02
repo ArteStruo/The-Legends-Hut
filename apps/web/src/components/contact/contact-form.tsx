@@ -11,30 +11,32 @@ import { Textarea } from "@/components/ui/textarea";
 import { Field, fieldAria } from "@/components/forms/field";
 import { RequestSuccess } from "@/components/forms/request-success";
 import { contactSchema, type ContactValues } from "@/lib/validation";
-import { submitRequest } from "@/lib/orders";
+import { sendContactMessage } from "@/lib/orders";
+import { applyFieldErrors, ApiError } from "@/lib/client-api";
 
 export function ContactForm() {
   const [reference, setReference] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<ContactValues>({ resolver: zodResolver(contactSchema) });
 
   const onSubmit = async (values: ContactValues) => {
     try {
-      // TODO(api): POST /contact
-      const res = await submitRequest("contact", values);
+      const res = await sendContactMessage(values);
       setReference(res.reference);
-    } catch {
-      toast.error("We couldn't send your message. Please try again.");
+    } catch (e) {
+      if (applyFieldErrors(e, setError, ["name", "email", "phone", "message"])) return;
+      toast.error(e instanceof ApiError ? e.message : "We couldn't send your message. Please try again.");
     }
   };
 
   if (reference) {
     return (
       <RequestSuccess title="Message sent" reference={reference}>
-        <p>Thanks for getting in touch. We&apos;ll reply by email soon.</p>
+        <p>Thanks for getting in touch. We&apos;ve emailed you a copy, and we&apos;ll reply as soon as we can.</p>
       </RequestSuccess>
     );
   }
