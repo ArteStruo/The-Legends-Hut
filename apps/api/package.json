@@ -25,7 +25,8 @@
     "db:generate": "prisma generate",
     "db:studio": "prisma studio",
     "typecheck": "tsc --noEmit -p tsconfig.build.json",
-    "db:deploy": "prisma migrate deploy"
+    "db:deploy": "prisma migrate deploy",
+    "admin:reset": "tsx prisma/reset-super-admin.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

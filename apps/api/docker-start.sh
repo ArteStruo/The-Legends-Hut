@@ -14,4 +14,12 @@ if [ "$SEED_ON_START" = "true" ]; then
   npx prisma db seed
 fi
 
+# Developer tool: set RESET_SUPER_ADMIN=true with RESET_SUPER_ADMIN_PASSWORD (and
+# optionally RESET_SUPER_ADMIN_EMAIL) to reset the super admin's password on this
+# start. Remove the variables after signing in. See DEPLOYMENT.md.
+if [ "$RESET_SUPER_ADMIN" = "true" ]; then
+  echo "Resetting the super admin password (RESET_SUPER_ADMIN=true)..."
+  npx tsx prisma/reset-super-admin.ts
+fi
+
 exec node dist/main.js
