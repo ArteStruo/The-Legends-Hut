@@ -84,12 +84,12 @@ export function Footer({ hours }: { hours: DayHours[] }) {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 pb-28 text-sm text-muted-foreground md:pb-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>
-            © {site.name}. {site.tagline}.
+            © {site.name}, operated by {site.legalName}. {site.tagline}.
           </p>
           <ul className="flex flex-wrap gap-x-5">
-            <li><Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-foreground">Privacy policy</Link></li>
-            <li><Link href="/terms" className="inline-flex min-h-11 items-center hover:text-foreground">Terms</Link></li>
-            <li><Link href="/cancellation" className="inline-flex min-h-11 items-center hover:text-foreground">Cancellation policy</Link></li>
+            <li><Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-foreground">Privacy Policy</Link></li>
+            <li><Link href="/terms" className="inline-flex min-h-11 items-center hover:text-foreground">Terms &amp; Conditions</Link></li>
+            <li><Link href="/refund-policy" className="inline-flex min-h-11 items-center hover:text-foreground">Refund Policy</Link></li>
           </ul>
         </div>
       </div>

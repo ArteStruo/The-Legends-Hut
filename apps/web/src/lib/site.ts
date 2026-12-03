@@ -6,9 +6,11 @@
 
 export const site = {
   name: "The Legends Hut",
+  /** The registered company that owns and operates the restaurant. */
+  legalName: "Ceybizco (Pvt) Ltd",
   tagline: "Where Champions Dine",
   kind: "Family Restaurant",
-  url: "https://thelegendshut.lk", // TODO: confirm the real domain
+  url: "https://thelegendshut.com",
   address: {
     street: "197 Old Kottawa Rd",
     locality: "Nawinna, Maharagama",

@@ -101,8 +101,8 @@ customers back from the Enquiries page. No WhatsApp account setup is needed.
 - The energy drinks list may continue past "Ride" (page was cut off)
 - Spelling: "Banana Piches", "Lamp Rice"; corrected "Plater" to "Platter", "Sizziliyan" to "Sizzling", "Jambo" to "Jumbo", "Thanduri" to "Tandoori", "Tarta" to "Tartar"
 - Veg and spicy tags were inferred from dish names
-- Pickup time estimate (currently "20 to 30 minutes") and the real domain name
-- Policy pages are drafts
+- Pickup time estimate (currently "20 to 30 minutes")
+- Policy pages (Terms & Conditions, Privacy Policy, Refund Policy) were written for PayHere approval; the owner should read them once, especially the 2-hour complaint window and refund times in the Refund Policy
 
 Add a dependency to the web app with `npm install <pkg> -w @legends-hut/web`.
 Add a shadcn component from `apps/web`: `npx shadcn@latest add <component>`.
