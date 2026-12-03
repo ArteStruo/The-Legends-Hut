@@ -203,7 +203,9 @@ export function CheckoutForm() {
           )}
         </Button>
         <p className="mt-3 text-center text-xs text-muted-foreground">
-          By placing your order you agree to our <Link href="/terms" className="underline hover:text-foreground">terms</Link>.
+          By placing your order you agree to our{" "}
+          <Link href="/terms" className="underline hover:text-foreground">Terms &amp; Conditions</Link> and{" "}
+          <Link href="/refund-policy" className="underline hover:text-foreground">Refund Policy</Link>.
         </p>
       </aside>
     </form>

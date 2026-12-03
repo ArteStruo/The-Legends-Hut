@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [{ source: "/backend/:path*", destination: `${process.env.API_URL ?? "http://localhost:4000"}/:path*` }];
   },
+  async redirects() {
+    return [{ source: "/cancellation", destination: "/refund-policy", permanent: true }];
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {
