@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { pageMetadata } from "@/lib/seo";
+import { Clock, Mail, MapPin, Phone, Star } from "lucide-react";
 import { PageHero } from "@/components/site/page-hero";
 import { ContactForm } from "@/components/contact/contact-form";
 import { OpenStatus } from "@/components/site/open-status";
@@ -7,17 +8,22 @@ import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "@/components/site/bra
 import { site, whatsappUrl } from "@/lib/site";
 import { getSettings } from "@/lib/data";
 import { formatTime } from "@/lib/format";
+import { JsonLd } from "@/components/site/json-ld";
+import { breadcrumbJsonLd, restaurantJsonLd } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: `Find The Legends Hut at ${site.address.full}. Call ${site.phone.display}. Open daily from 10 AM, until 12 AM Sunday to Thursday and 2 AM on Fridays and Saturdays.`,
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Contact & Directions: Nawinna, Maharagama",
+  description:
+    "Look for the glowing sign at 197 Old Kottawa Rd, Nawinna, Maharagama. Free parking. Call or WhatsApp 072 496 9969. Open every day from 10 AM until late.",
+  path: "/contact",
+});
 
 export default async function ContactPage() {
   const settings = await getSettings();
   return (
     <>
-      <PageHero title={<>Come find <span className="text-gold">us</span></>} intro="On Old Kottawa Road, Maharagama. Call, WhatsApp, or just drop in." image="/images/exterior-night.jpg" />
+      <JsonLd data={[restaurantJsonLd(settings.hours), breadcrumbJsonLd([{ name: "Contact", path: "/contact" }])]} />
+      <PageHero title={<>Come find <span className="text-gold">us</span></>} intro="At 197 Old Kottawa Road, Nawinna, Maharagama, with free parking for guests. Call, WhatsApp, or just drop in." image="/images/exterior-night.jpg" />
       <section className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-2">
         <div className="space-y-10">
           <ul className="space-y-5">
@@ -54,12 +60,15 @@ export default async function ContactPage() {
             </table>
           </div>
 
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-white/15 px-4 text-sm font-semibold hover:border-gold hover:text-gold">
               <InstagramIcon className="size-4" /> Instagram
             </a>
             <a href={site.social.facebook} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-white/15 px-4 text-sm font-semibold hover:border-gold hover:text-gold">
               <FacebookIcon className="size-4" /> Facebook
+            </a>
+            <a href={site.googleReviewUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-white/15 px-4 text-sm font-semibold hover:border-gold hover:text-gold">
+              <Star className="size-4" aria-hidden="true" /> Review us
             </a>
           </div>
         </div>

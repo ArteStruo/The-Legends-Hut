@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { POLICY_UPDATED, PolicyPage } from "@/components/site/policy-page";
 import { site } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Terms & Conditions",
-  description: "Terms for using The Legends Hut website, ordering food, paying online and booking rooms.",
-};
+  description:
+    "The house rules, in plain English: ordering, paying online with PayHere, pickup, room bookings and BYOB at The Legends Hut, Maharagama.",
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

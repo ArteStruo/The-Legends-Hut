@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
+import { site } from "@/lib/site";
 
 const body = Barlow({
   variable: "--font-body",
@@ -15,12 +16,17 @@ const display = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  applicationName: site.name,
   title: {
-    default: "The Legends Hut | Family Restaurant, Nawinna, Maharagama",
+    default: "The Legends Hut | BYOB Family Restaurant & Karaoke, Maharagama",
     template: "%s | The Legends Hut",
   },
   description:
-    "Where Champions Dine. Family restaurant in Nawinna, Maharagama with take away, delivery, karaoke, movie and VIP rooms, and birthday parties.",
+    "Sing, feast and stay late in Maharagama. BYOB with no corkage, sizzling platters, private karaoke and VIP rooms, open till 2 AM on weekends. Dine like a legend.",
+  openGraph: { type: "website", siteName: site.name, locale: "en_LK" },
+  twitter: { card: "summary_large_image" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {

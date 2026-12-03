@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Bike, Clock, ShoppingBag } from "lucide-react";
 import { PageHero } from "@/components/site/page-hero";
 import { MenuBrowser } from "@/components/menu/menu-browser";
 import { getMenu, getSettings } from "@/lib/data";
+import { JsonLd } from "@/components/site/json-ld";
+import { breadcrumbJsonLd, menuJsonLd } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Menu",
+export const metadata: Metadata = pageMetadata({
+  title: "Menu & Prices: Take Away in Maharagama",
   description:
-    "The Legends Hut menu: soups, devilled dishes, fried rice, biriyani, grills, sizzling platters, desserts, mojitos and fresh juice. Order online for take away.",
-};
+    "Sizzling platters that arrive still crackling, devilled cashews, Mongolian rice and mojitos. See every dish and LKR price, order online, collect in Maharagama.",
+  path: "/menu",
+});
 
 export default async function MenuPage() {
   const [menu, settings] = await Promise.all([getMenu(), getSettings()]);
   return (
     <>
+      <JsonLd data={[menuJsonLd(menu), breadcrumbJsonLd([{ name: "Menu", path: "/menu" }])]} />
       <PageHero
         title={<>The <span className="text-gold">menu</span></>}
         intro="Pick your dishes, check out in a minute, and collect from the Hut. Pay when you pick up."

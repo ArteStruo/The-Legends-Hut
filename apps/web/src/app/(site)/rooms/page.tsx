@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { Check, Clock, Users } from "lucide-react";
@@ -8,20 +9,26 @@ import { RoomRates } from "@/components/rooms/room-rates";
 import { RoomTag } from "@/components/rooms/room-tag";
 import { getRooms, getSettings } from "@/lib/data";
 import { site } from "@/lib/site";
+import { JsonLd } from "@/components/site/json-ld";
+import { FaqSection } from "@/components/site/faq-section";
+import { breadcrumbJsonLd, roomsJsonLd } from "@/lib/seo";
+import { roomFaqs } from "@/lib/faqs";
 
-export const metadata: Metadata = {
-  title: "Private rooms",
+export const metadata: Metadata = pageMetadata({
+  title: "Private Karaoke & VIP Rooms in Maharagama",
   description:
-    "Book a private karaoke room, movie room or VIP room at The Legends Hut, Maharagama. Send a request online and we confirm by email.",
-};
+    "Grab the mic or take over the VIP Room. Private, air-conditioned rooms in Maharagama with no room charge: your food and drinks cover it. BYOB, free parking.",
+  path: "/rooms",
+});
 
 export default async function RoomsPage() {
   const [rooms, settings] = await Promise.all([getRooms(), getSettings()]);
   return (
     <>
+      <JsonLd data={[roomsJsonLd(rooms), breadcrumbJsonLd([{ name: "Private rooms", path: "/rooms" }])]} />
       <PageHero
         title={<>Karaoke, movies <span className="text-gold">&amp;</span> VIP</>}
-        intro="Private rooms for birthdays, team nights and family dinners. No room charge: your food and drinks cover the room. Send a request and we'll confirm by email."
+        intro="Private, air-conditioned karaoke and VIP rooms in Maharagama for birthdays, team nights and family dinners. No room charge: your food and drinks cover the room, and you can bring your own bottle. Send a request and we'll confirm by email."
       />
 
       <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
@@ -53,7 +60,7 @@ export default async function RoomsPage() {
                 <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-white/10">
                   <Image
                     src={room.image}
-                    alt=""
+                    alt={`${room.name} at The Legends Hut, Maharagama`}
                     fill
                     sizes="(min-width: 1024px) 50vw, 100vw"
                     unoptimized={room.image.endsWith(".svg")}
@@ -100,6 +107,12 @@ export default async function RoomsPage() {
           ))}
         </div>
       </section>
+      <FaqSection
+        title="Room questions"
+        intro="Prices, happy hours and what to expect when you book a private room."
+        faqs={roomFaqs(settings, rooms)}
+        className="pt-0 sm:pt-0"
+      />
     </>
   );
 }

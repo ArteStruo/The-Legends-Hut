@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { POLICY_UPDATED, PolicyPage } from "@/components/site/policy-page";
 import { site } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Refund Policy",
-  description: "Cancellations, refunds and how long refunds take at The Legends Hut, Maharagama.",
-};
+  description:
+    "Plans changed? When you can cancel, how refunds work and how long they take for food orders and room bookings at The Legends Hut, Maharagama.",
+  path: "/refund-policy",
+});
 
 export default function RefundPolicyPage() {
   return (

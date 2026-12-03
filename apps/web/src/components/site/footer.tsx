@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { Clock, Mail, MapPin, Phone, Star } from "lucide-react";
 import { Logo } from "@/components/site/logo";
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "@/components/site/brand-icons";
 import { navLinks, site, whatsappUrl } from "@/lib/site";
@@ -61,6 +61,12 @@ export function Footer({ hours }: { hours: DayHours[] }) {
               <Mail className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
               <a href={`mailto:${site.email}`} className="inline-flex min-h-11 items-center break-all hover:text-gold">
                 {site.email}
+              </a>
+            </li>
+            <li className="flex items-center gap-3">
+              <Star className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
+              <a href={site.googleReviewUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center hover:text-gold">
+                Review us on Google
               </a>
             </li>
           </ul>

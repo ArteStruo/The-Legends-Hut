@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { POLICY_UPDATED, PolicyPage } from "@/components/site/policy-page";
 import { site } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Privacy Policy",
-  description: "How The Legends Hut collects, uses and protects your personal information.",
-};
+  description:
+    "Your details stay safe with us. How The Legends Hut (Ceybizco (Pvt) Ltd) collects, uses and protects your information when you order, book or get in touch.",
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (

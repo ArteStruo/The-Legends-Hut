@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/site/page-hero";
 import { GalleryGrid } from "@/components/gallery/gallery-grid";
 import { InstagramIcon } from "@/components/site/brand-icons";
 import { Button } from "@/components/ui/button";
 import { site } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Gallery",
-  description: "Food, lanterns and music legends: photos from The Legends Hut in Nawinna, Maharagama.",
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Photos: Inside The Legends Hut, Maharagama",
+  description:
+    "Woven lanterns over garden tables, music legends on the walls and platters still sizzling. Step inside The Legends Hut in Nawinna, Maharagama.",
+  path: "/gallery",
+});
 
 export default function GalleryPage() {
   return (

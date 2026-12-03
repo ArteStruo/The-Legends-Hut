@@ -10,6 +10,7 @@ import { RoomTag } from "@/components/rooms/room-tag";
 import { BookingForm } from "@/components/rooms/booking-form";
 import { rooms as staticRooms, type RoomType } from "@/data/rooms";
 import { getRooms, getSettings } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
   return staticRooms.map((r) => ({ type: r.type }));
@@ -18,7 +19,14 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/rooms/[type]/book">): Promise<Metadata> {
   const { type } = await params;
   const room = (await getRooms()).find((r) => r.type === (type as RoomType));
-  return { title: room ? `Book the ${room.name}` : "Book a room" };
+  if (!room) return { title: "Book a room" };
+  return pageMetadata({
+    title: `Book the ${room.name}, Maharagama`,
+    description: `${room.short} Book the ${room.name} at The Legends Hut, Maharagama: ${room.capacity.replace(/^Up to /i, "").replace("-", " to ")}, ${room.pricing.includedHours} hours on a Rs ${room.pricing.minimumBill.toLocaleString("en-LK")} minimum bill. No room charge.`,
+    path: `/rooms/${room.type}/book`,
+    // Not bookable yet, so keep it out of search until it opens.
+    noIndex: room.comingSoon,
+  });
 }
 
 export default function BookRoomPage({ params }: PageProps<"/rooms/[type]/book">) {
