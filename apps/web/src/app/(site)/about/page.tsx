@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { Flame, Music, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHero, SectionHeading } from "@/components/site/page-hero";
 
-export const metadata: Metadata = {
-  title: "About",
+export const metadata: Metadata = pageMetadata({
+  title: "About Us: More Than a Restaurant",
   description:
-    "The Legends Hut in Maharagama is more than a restaurant: a place where legends come to relax, enjoy themselves and dine like champions.",
-};
+    "A place built for legends: lantern-lit garden tables, a wall of music icons and food made to share. The story behind The Legends Hut, Nawinna, Maharagama.",
+  path: "/about",
+});
 
 const PILLARS = [
   {

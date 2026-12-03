@@ -10,7 +10,7 @@ export const site = {
   legalName: "Ceybizco (Pvt) Ltd",
   tagline: "Where Champions Dine",
   kind: "Family Restaurant",
-  url: "https://thelegendshut.com",
+  url: "https://www.thelegendshut.com",
   address: {
     street: "197 Old Kottawa Rd",
     locality: "Nawinna, Maharagama",
@@ -25,6 +25,10 @@ export const site = {
   },
   email: "thelegendshut@gmail.com",
   mapsUrl: "https://share.google/t44GMUAWw9Ovh5RqM",
+  /** Map pin of the restaurant (from Google Maps). */
+  geo: { latitude: 6.858825, longitude: 79.915296 },
+  /** Google Business Profile "write a review" link. */
+  googleReviewUrl: "https://g.page/r/CeLXqltIkfGIEBM/review",
   mapsEmbedUrl:
     "https://www.google.com/maps?q=The+Legends+Hut,+197+Old+Kottawa+Rd,+Maharagama&output=embed",
   social: {

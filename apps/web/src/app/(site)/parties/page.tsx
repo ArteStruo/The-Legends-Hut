@@ -1,14 +1,20 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { Cake, Music, Utensils } from "lucide-react";
 import { PageHero } from "@/components/site/page-hero";
 import { PartyEnquiryForm } from "@/components/parties/party-enquiry-form";
+import { JsonLd } from "@/components/site/json-ld";
+import { FaqSection } from "@/components/site/faq-section";
+import { breadcrumbJsonLd } from "@/lib/seo";
+import { partyFaqs } from "@/lib/faqs";
 
-export const metadata: Metadata = {
-  title: "Birthday parties",
+export const metadata: Metadata = pageMetadata({
+  title: "Birthday Party Venue in Maharagama",
   description:
-    "Host a birthday or celebration at The Legends Hut, Maharagama. Private rooms, karaoke, platters and party food. Send us an enquiry.",
-};
+    "Bring the cake, bring the crew. Birthday parties in Maharagama with private karaoke and VIP rooms, party platters, BYOB with no corkage and free parking.",
+  path: "/parties",
+});
 
 const PERKS = [
   { icon: Cake, title: "Birthdays of every size", text: "From kids' parties to milestone birthdays and family celebrations." },
@@ -19,9 +25,10 @@ const PERKS = [
 export default function PartiesPage() {
   return (
     <>
+      <JsonLd data={breadcrumbJsonLd([{ name: "Birthday parties", path: "/parties" }])} />
       <PageHero
         title={<>Party at the <span className="text-gold">Hut</span></>}
-        intro="Tell us what you're celebrating, and we'll put together the room, the food and the extras. Packages are tailored for each party."
+        intro="Birthdays, anniversaries and office nights in Maharagama. Tell us what you're celebrating, and we'll put together the room, the food and the extras. Bring your own cake and drinks: there's no corkage charge."
         image="/images/lanterns.jpg"
       />
       <section className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_1.3fr]">
@@ -58,6 +65,7 @@ export default function PartiesPage() {
           <PartyEnquiryForm />
         </div>
       </section>
+      <FaqSection title="Party questions" faqs={partyFaqs} className="pt-0 sm:pt-0" />
     </>
   );
 }

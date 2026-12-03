@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Cake, Clock, MapPin, ShoppingBag, Users } from "lucide-react";
@@ -12,6 +13,17 @@ import { getMenu, getRooms, getSettings } from "@/lib/data";
 import { site } from "@/lib/site";
 import { formatLKR } from "@/lib/format";
 import { RoomTag } from "@/components/rooms/room-tag";
+import { JsonLd } from "@/components/site/json-ld";
+import { FaqSection } from "@/components/site/faq-section";
+import { pageMetadata, restaurantJsonLd, websiteJsonLd } from "@/lib/seo";
+import { homeFaqs } from "@/lib/faqs";
+
+export const metadata: Metadata = pageMetadata({
+  title: "The Legends Hut | BYOB Family Restaurant & Karaoke, Maharagama",
+  absoluteTitle: true,
+  description: "Sing, feast and stay late in Maharagama. BYOB with no corkage, sizzling platters, private karaoke and VIP rooms, open till 2 AM on weekends. Dine like a legend.",
+  path: "/",
+});
 
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
 
@@ -21,41 +33,9 @@ export default async function HomePage() {
   const featured = popularItems.filter((i) => i.image);
   const more = popularItems.filter((i) => !i.image);
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Restaurant",
-    name: site.name,
-    slogan: site.tagline,
-    url: site.url,
-    telephone: site.phone.tel,
-    email: site.email,
-    image: `${site.url}/images/exterior-closeup.jpg`,
-    servesCuisine: ["Sri Lankan", "Chinese", "Grill"],
-    priceRange: "Rs. 300 - Rs. 9,650",
-    acceptsReservations: true,
-    hasMenu: `${site.url}/menu`,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: site.address.street,
-      addressLocality: "Maharagama",
-      postalCode: site.address.postalCode,
-      addressCountry: "LK",
-    },
-    openingHoursSpecification: settings.hours.map((h) => ({
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: h.day,
-      opens: h.open,
-      closes: h.close,
-    })),
-    sameAs: [site.social.instagram, site.social.facebook],
-  };
-
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
+      <JsonLd data={[restaurantJsonLd(settings.hours), websiteJsonLd()]} />
 
       {/* Hero: enters once on load */}
       <section
@@ -73,14 +53,15 @@ export default async function HomePage() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/75 to-background/10" />
         <div className="mx-auto w-full max-w-6xl px-4 pt-48 pb-12 sm:px-6 sm:pb-16">
           <h1 className="enter max-w-4xl text-[clamp(3rem,8.5vw,6.5rem)] font-extrabold">
-            Family & BYOB restaurant on <span className="text-gold">Old Kottawa Road</span>
+            Family & BYOB restaurant in <span className="text-gold">Maharagama</span>
           </h1>
           <p className="enter mt-3 font-display text-2xl font-semibold tracking-wide uppercase sm:text-3xl" style={delay(80)}>
             Where champions dine
           </p>
           <p className="enter mt-5 max-w-xl text-lg text-foreground/85" style={delay(160)}>
-            Devilled bites, sizzling platters, fried rice and fresh mojitos. Order for take
-            away, or book a private room for karaoke, movies and birthdays.
+            Sizzling platters, devilled bites, fried rice and fresh mojitos on Old Kottawa Road,
+            Nawinna. Bring your own bottle, order for take away, or take over a private karaoke
+            or VIP room for birthdays and late nights.
           </p>
           <div className="enter mt-8 flex flex-col gap-3 sm:flex-row" style={delay(240)}>
             <Button asChild size="lg">
@@ -235,6 +216,13 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <FaqSection
+        title="Questions, answered"
+        intro="Everything people ask before their first visit to the Hut."
+        faqs={homeFaqs(settings, rooms)}
+        className="border-t border-white/10"
+      />
+
       {/* Parties */}
       <section className="relative isolate overflow-hidden border-t border-white/10">
         <Image src="/images/food-trio.jpg" alt="" fill sizes="100vw" className="-z-20 object-cover" />
@@ -245,8 +233,8 @@ export default async function HomePage() {
             Birthdays at the <span className="text-gold">Hut</span>
           </h2>
           <p className="max-w-xl text-lg text-foreground/85">
-            Kids&apos; parties, milestone birthdays and family get-togethers. Tell us the date and
-            the headcount, and we&apos;ll put together food, room and extras.
+            Kids&apos; parties, milestone birthdays and family get-togethers. Bring your own cake,
+            tell us the date and the headcount, and we&apos;ll put together food, room and extras.
           </p>
           <Button asChild size="lg">
             <Link href="/parties">Plan a party</Link>
