@@ -64,6 +64,8 @@ Sign in at `/admin`. Roles are checked by the API on every request:
 
 The first super admin comes from `SEED_SUPER_ADMIN_EMAIL` / `SEED_SUPER_ADMIN_PASSWORD`; change
 that password under Account after the first sign-in. Every staff change is in the audit log.
+If the owner is locked out, the developer can reset the super admin password with Railway
+variables (see "Resetting the super admin password" in DEPLOYMENT.md).
 
 ## WhatsApp
 

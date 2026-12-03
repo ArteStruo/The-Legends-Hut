@@ -43,6 +43,8 @@ const ACTIONS: Record<string, string> = {
   "user.create": "Added a staff member",
   "user.update": "Edited a staff member",
   "user.reset_password": "Reset a staff password",
+  "user.reset_password_developer": "Super admin password reset by the developer",
+  "user.create_developer": "Super admin created by the developer",
   "enquiry.update": "Updated a party enquiry",
   "contact.update": "Updated a contact message",
   "analytics.export": "Exported orders (CSV)",

@@ -123,6 +123,35 @@ DNS changes can take a few minutes to a few hours.
 6. Dashboard → Emails → Sent emails: everything shows **Sent**.
 7. Cancel the test order and booking from the dashboard.
 
+## Resetting the super admin password (developer only)
+
+Use this when the client is locked out of `/admin` (forgotten password, or the account was
+deactivated). It changes only that one account: menu, orders, bookings and settings are untouched.
+
+1. Railway → **api → Variables**, add:
+
+   ```
+   RESET_SUPER_ADMIN=true
+   RESET_SUPER_ADMIN_EMAIL=<the super admin's email>
+   RESET_SUPER_ADMIN_PASSWORD=<new password, 12+ characters>
+   ```
+
+   `RESET_SUPER_ADMIN_EMAIL` is optional; without it the `SEED_SUPER_ADMIN_EMAIL` account is reset.
+   If no account has that email, a new super admin is created.
+2. Apply the changes (Railway redeploys). The deploy log shows
+   `Super admin reset: new password set for ...`.
+3. Give the client the new password, ask them to sign in and change it under **Account**.
+4. **Delete `RESET_SUPER_ADMIN`, `RESET_SUPER_ADMIN_EMAIL` and `RESET_SUPER_ADMIN_PASSWORD`** and
+   apply again. While `RESET_SUPER_ADMIN=true` stays set, every restart would reset the password
+   back to that value.
+
+The reset reactivates the account, makes it a super admin, signs it out of every other device,
+and is recorded in the dashboard's audit log. If the new password is shorter than 12 characters
+the API refuses to start (the previous deployment keeps running), so check the deploy log.
+
+Locally: `RESET_SUPER_ADMIN_PASSWORD=... npm run admin:reset -w @legends-hut/api`
+(uses `DATABASE_URL` from `apps/api/.env`).
+
 ## Updating later
 
 Push to `main`: Vercel redeploys the website and Railway redeploys the API automatically
