@@ -26,5 +26,8 @@ WORKDIR /app/apps/api
 RUN npm run build
 
 ENV NODE_ENV=production
-EXPOSE 4000
+# Railway injects PORT (8080); this default keeps the declared port and the
+# listening port the same anywhere else. Local development uses 4000 from .env.
+ENV PORT=8080
+EXPOSE 8080
 CMD ["sh", "./docker-start.sh"]
