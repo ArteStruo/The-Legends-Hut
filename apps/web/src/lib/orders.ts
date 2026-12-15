@@ -52,7 +52,7 @@ export function requestBooking(body: Record<string, unknown>) {
 }
 
 export function sendPartyEnquiry(body: Record<string, unknown>) {
-  return api<{ reference: string }>("/party-enquiries", { body });
+  return api<{ reference: string }>("/party-Inquiries", { body });
 }
 
 export function sendContactMessage(body: Record<string, unknown>) {

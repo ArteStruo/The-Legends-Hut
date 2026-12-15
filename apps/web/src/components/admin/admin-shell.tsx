@@ -44,7 +44,7 @@ const NAV: { title: string; items: NavItem[] }[] = [
     items: [
       { href: "/admin", label: "Orders", icon: ClipboardList },
       { href: "/admin/bookings", label: "Room bookings", icon: BedDouble, badge: "bookings" },
-      { href: "/admin/inbox", label: "Enquiries", icon: Inbox, badge: "inbox" },
+      { href: "/admin/inbox", label: "Inquiries", icon: Inbox, badge: "inbox" },
     ],
   },
   {
@@ -158,13 +158,13 @@ function SideNav({ user }: { user: StaffUser }) {
   const qc = useQueryClient();
   const counts = useQuery({
     queryKey: ["inbox-counts"],
-    queryFn: () => api<{ enquiries: number; messages: number; bookings: number }>("/admin/inbox/counts"),
+    queryFn: () => api<{ Inquiries: number; messages: number; bookings: number }>("/admin/inbox/counts"),
     refetchInterval: 30_000,
   });
 
   const badge = (kind?: NavItem["badge"]) => {
     if (!kind || !counts.data) return 0;
-    return kind === "bookings" ? counts.data.bookings : counts.data.enquiries + counts.data.messages;
+    return kind === "bookings" ? counts.data.bookings : counts.data.Inquiries + counts.data.messages;
   };
 
   const logout = async () => {

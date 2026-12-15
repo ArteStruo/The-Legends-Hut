@@ -4,7 +4,7 @@ Monorepo for The Legends Hut, Nawinna, Maharagama. Uses npm workspaces.
 
 ```
 apps/web          Next.js 16: the public site and the admin dashboards (/admin)
-apps/api          NestJS 12 API: orders, bookings, menu, enquiries, staff, settings, emails
+apps/api          NestJS 12 API: orders, bookings, menu, Inquiries, staff, settings, emails
 design-system/    Design tokens and rules (MASTER.md)
 docker-compose.yml  Local PostgreSQL (port 5433)
 ```
@@ -53,14 +53,14 @@ Dashboard > Emails.
 
 Sign in at `/admin`. Roles are checked by the API on every request:
 
-| | Admin | Super admin |
-| --- | --- | --- |
-| Live orders board (sound alert), cancel before the kitchen starts | Yes | Yes |
-| Menu: edit items and prices, sold-out toggle, categories | Yes | Yes |
-| Rooms: rates and status; bookings: approve/decline, manual bookings, blocked times | Yes | Yes |
-| Party enquiries and contact messages | Yes | Yes |
-| Cancel any open order and mark refunds | No | Yes |
-| Sales and CSV export, staff accounts, settings (hours, happy hours, toggles), emails, audit log | No | Yes |
+|                                                                                                 | Admin | Super admin |
+| ----------------------------------------------------------------------------------------------- | ----- | ----------- |
+| Live orders board (sound alert), cancel before the kitchen starts                               | Yes   | Yes         |
+| Menu: edit items and prices, sold-out toggle, categories                                        | Yes   | Yes         |
+| Rooms: rates and status; bookings: approve/decline, manual bookings, blocked times              | Yes   | Yes         |
+| Party Inquiries and contact messages                                                            | Yes   | Yes         |
+| Cancel any open order and mark refunds                                                          | No    | Yes         |
+| Sales and CSV export, staff accounts, settings (hours, happy hours, toggles), emails, audit log | No    | Yes         |
 
 The first super admin comes from `SEED_SUPER_ADMIN_EMAIL` / `SEED_SUPER_ADMIN_PASSWORD`; change
 that password under Account after the first sign-in. Every staff change is in the audit log.
@@ -71,18 +71,18 @@ variables (see "Resetting the super admin password" in DEPLOYMENT.md).
 
 A floating WhatsApp button on every page opens a chat with 072 496 9969, with a message
 already typed for the page (a room, the menu, an order, a party). Staff can WhatsApp
-customers back from the Enquiries page. No WhatsApp account setup is needed.
+customers back from the Inquiries page. No WhatsApp account setup is needed.
 
 ## Where things live
 
-| What | Where |
-| --- | --- |
-| Menu, rooms, opening hours, happy hours, toggles | Managed in the dashboard (stored in PostgreSQL) |
-| Address, phone, social links | `apps/web/src/lib/site.ts` |
-| First-run menu and rooms (seed data, and the website's fallback if the API is down) | `apps/web/src/data/` |
-| Database schema and migrations | `apps/api/prisma/` |
-| Email templates | `apps/api/src/email/templates.ts` |
-| Theme tokens | `apps/web/src/app/globals.css`, `design-system/the-legends-hut/MASTER.md` |
+| What                                                                                | Where                                                                     |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Menu, rooms, opening hours, happy hours, toggles                                    | Managed in the dashboard (stored in PostgreSQL)                           |
+| Address, phone, social links                                                        | `apps/web/src/lib/site.ts`                                                |
+| First-run menu and rooms (seed data, and the website's fallback if the API is down) | `apps/web/src/data/`                                                      |
+| Database schema and migrations                                                      | `apps/api/prisma/`                                                        |
+| Email templates                                                                     | `apps/api/src/email/templates.ts`                                         |
+| Theme tokens                                                                        | `apps/web/src/app/globals.css`, `design-system/the-legends-hut/MASTER.md` |
 
 ## Not done yet
 

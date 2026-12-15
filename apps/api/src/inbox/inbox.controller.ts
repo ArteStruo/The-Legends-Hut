@@ -41,7 +41,7 @@ const prettyDate = (iso: string) => {
   return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 };
 
-/** Party enquiries and contact messages (project plan, 3.1 and 6.5). */
+/** Party Inquiries and contact messages (project plan, 3.1 and 6.5). */
 @Controller()
 export class InboxController {
   constructor(
@@ -50,7 +50,7 @@ export class InboxController {
     private readonly audit: AuditService,
   ) {}
 
-  @Post('party-enquiries')
+  @Post('party-Inquiries')
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   async enquiry(@Body({ schema: enquirySchema }) body: z.infer<typeof enquirySchema>) {
     const row = await this.prisma.partyEnquiry.create({ data: { ...body, reference: reference('PE') } });
@@ -80,17 +80,17 @@ export class InboxController {
   @Get('admin/inbox/counts')
   @StaffOnly()
   async counts() {
-    const [enquiries, messages, bookings] = await Promise.all([
+    const [Inquiries, messages, bookings] = await Promise.all([
       this.prisma.partyEnquiry.count({ where: { status: 'NEW' } }),
       this.prisma.contactMessage.count({ where: { status: 'NEW' } }),
       this.prisma.roomBooking.count({ where: { status: 'PENDING' } }),
     ]);
-    return { enquiries, messages, bookings };
+    return { Inquiries, messages, bookings };
   }
 
-  @Get('admin/party-enquiries')
+  @Get('admin/party-Inquiries')
   @StaffOnly()
-  async enquiries(@Query({ schema: listQuery }) q: z.infer<typeof listQuery>) {
+  async Inquiries(@Query({ schema: listQuery }) q: z.infer<typeof listQuery>) {
     const where = q.status === 'ALL' ? {} : { status: q.status };
     const take = 50;
     const [rows, total] = await Promise.all([
@@ -100,7 +100,7 @@ export class InboxController {
     return { rows, total, page: q.page, pages: Math.max(1, Math.ceil(total / take)) };
   }
 
-  @Patch('admin/party-enquiries/:id')
+  @Patch('admin/party-Inquiries/:id')
   @StaffOnly()
   async updateEnquiry(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body({ schema: patchSchema }) body: z.infer<typeof patchSchema>) {
     const before = await this.prisma.partyEnquiry.findUnique({ where: { id } });
