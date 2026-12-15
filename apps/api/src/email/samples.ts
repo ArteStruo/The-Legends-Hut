@@ -57,6 +57,22 @@ export const SAMPLES: Record<TemplateName, unknown> = {
     reference: 'CM-8H2Q5W',
     message: 'Do you have parking for about 10 cars on Saturday night?',
   },
+  'staff-alert': {
+    kind: 'booking',
+    reference: 'BK-7Q4M2X',
+    customerName: 'Nimal Perera',
+    phone: '0771234567',
+    email: 'nimal@example.com',
+    rows: [
+      ['Room', 'Karaoke Hut'],
+      ['When', 'Saturday 12 December, 7:00 PM'],
+      ['Duration', '6 hours'],
+      ['Guests', 12],
+    ],
+    message: 'Birthday party, we will bring a cake.',
+    dashboardUrl: `${web()}/admin/bookings`,
+    expiresAt: 'Friday 11 December, 9:30 PM',
+  },
 };
 
 export const TEMPLATE_LABELS: Record<TemplateName, string> = {
@@ -70,4 +86,5 @@ export const TEMPLATE_LABELS: Record<TemplateName, string> = {
   'booking-cancelled': 'Room booking cancelled',
   'party-enquiry-received': 'Party or event enquiry received',
   'contact-received': 'Contact message received',
+  'staff-alert': 'Staff alert: new booking, enquiry or message (to the restaurant)',
 };

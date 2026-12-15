@@ -4,6 +4,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import { EmailService } from '../email/email.service.js';
+import { PushService } from '../push/push.service.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { token } from '../common/ids.js';
 import { formatLKR } from '../common/money.js';
@@ -32,6 +33,7 @@ export class OrdersService {
     private readonly audit: AuditService,
     private readonly email: EmailService,
     private readonly settings: SettingsService,
+    private readonly push: PushService,
   ) {}
 
   /** Prices and availability come from the database; anything the browser sends about prices is ignored. */
@@ -105,6 +107,12 @@ export class OrdersService {
     if (!order) throw new BadRequestException({ message: 'Please try placing your order again.' });
 
     await this.email.send('order-placed', order.email, await this.emailData(order));
+    await this.push.notify({
+      title: `New order ${order.orderNumber}`,
+      body: `${order.customerName}: ${formatLKR(order.total)}, pickup ${this.pickupLabel(order.pickupTime).toLowerCase()}`,
+      url: '/admin',
+      tag: `order-${order.orderNumber}`,
+    });
     return { token: order.trackingToken, orderNumber: order.orderNumber };
   }
 

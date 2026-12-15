@@ -46,6 +46,23 @@ export type EnquiryEmailData = {
 
 export type ContactEmailData = { firstName: string; reference: string; message: string };
 
+/** Alert to the restaurant's own inbox about something waiting in the dashboard. */
+export type StaffAlertData = {
+  kind: 'booking' | 'enquiry' | 'message';
+  reference: string;
+  customerName: string;
+  phone?: string | null;
+  email?: string | null;
+  /** Label/value rows describing the request. */
+  rows: [string, string | number | null | undefined][];
+  message?: string | null;
+  dashboardUrl: string;
+  /** For room requests: when it lapses if nobody answers. */
+  expiresAt?: string | null;
+  /** A reminder that a room request is about to lapse. */
+  reminder?: boolean;
+};
+
 const text = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join('\n');
 const footerText = (f: Footer) =>
   `\n--\nThe Legends Hut, ${f.address}\n${f.hours.join(' | ')}\nCall ${f.phone} | WhatsApp https://wa.me/${f.whatsapp}\n${f.web}`;
@@ -265,6 +282,55 @@ export function contactReceived(d: ContactEmailData, f: Footer): Rendered {
   return wrap(f, subject, `We'll reply as soon as we can.`, body, plain);
 }
 
+// ---------- Staff alerts ----------
+
+const STAFF_TITLES: Record<StaffAlertData['kind'], string> = {
+  booking: 'New room booking request',
+  enquiry: 'New party enquiry',
+  message: 'New contact message',
+};
+
+export function staffAlert(d: StaffAlertData, f: Footer): Rendered {
+  const title = d.reminder ? 'Room request lapses soon' : STAFF_TITLES[d.kind];
+  const subject = `${title}: ${d.customerName} (${d.reference})`;
+  const waNumber = d.phone ? d.phone.replace(/\D/g, '').replace(/^0/, '94') : null;
+  const body = [
+    badge(d.reminder ? 'Still not answered' : d.kind === 'booking' ? 'Waiting for your answer' : 'New in the dashboard', d.reminder ? 'danger' : 'gold'),
+    heading(title),
+    d.expiresAt
+      ? note(
+          d.reminder ? 'Answer now' : 'Answer in time',
+          `This request lapses automatically on ${d.expiresAt} if nobody confirms or declines it.`,
+          d.reminder ? 'danger' : 'gold',
+        )
+      : '',
+    label('Customer'),
+    details([
+      ['Name', d.customerName],
+      ['Phone', d.phone],
+      ['Email', d.email],
+    ]),
+    d.phone
+      ? p(`<a href="tel:${esc(d.phone)}" style="color:#d4a537">Call ${esc(d.phone)}</a>${waNumber ? ` &nbsp;|&nbsp; <a href="https://wa.me/${esc(waNumber)}" style="color:#d4a537">WhatsApp</a>` : ''}`)
+      : '',
+    label('Details'),
+    details([['Reference', d.reference], ...d.rows]),
+    d.message ? note('Their message', d.message) : '',
+    button('Open in the dashboard', d.dashboardUrl),
+  ].join('');
+  const plain = text(
+    `${title} (${d.reference})`,
+    d.expiresAt && `Lapses automatically on ${d.expiresAt} if nobody answers.`,
+    `Customer: ${d.customerName}`,
+    d.phone && `Phone: ${d.phone}`,
+    d.email && `Email: ${d.email}`,
+    ...d.rows.filter(([, v]) => v !== null && v !== undefined && v !== '').map(([k, v]) => `${k}: ${v}`),
+    d.message && `Message: ${d.message}`,
+    `Open in the dashboard: ${d.dashboardUrl}`,
+  );
+  return wrap(f, subject, `${d.customerName}: open the dashboard to reply.`, body, plain);
+}
+
 export const TEMPLATES = {
   'order-placed': orderPlaced,
   'order-ready': orderReady,
@@ -276,6 +342,7 @@ export const TEMPLATES = {
   'booking-cancelled': bookingCancelled,
   'party-enquiry-received': partyEnquiryReceived,
   'contact-received': contactReceived,
+  'staff-alert': staffAlert,
 } as const;
 
 export type TemplateName = keyof typeof TEMPLATES;

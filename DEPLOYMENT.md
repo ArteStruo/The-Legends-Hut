@@ -51,6 +51,10 @@ Check that `apps/api/.env` and `apps/web/.env.local` were **not** pushed (they a
    RESEND_API_KEY=<your Resend key>
    EMAIL_FROM=The Legends Hut <hello@thelegendshut.com>
    EMAIL_REPLY_TO=thelegendshut@gmail.com
+   STAFF_ALERT_EMAIL=thelegendshut@gmail.com
+   VAPID_PUBLIC_KEY=<from the command below>
+   VAPID_PRIVATE_KEY=<from the command below>
+   VAPID_SUBJECT=mailto:thelegendshut@gmail.com
    SEED_SUPER_ADMIN_EMAIL=<the owner's real email>
    SEED_SUPER_ADMIN_PASSWORD=<a strong password>
    SEED_ON_START=true
@@ -61,6 +65,13 @@ Check that `apps/api/.env` and `apps/web/.env.local` were **not** pushed (they a
    ```
    node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
    ```
+   and the push alert keys (one pair for the live site; keep the private key secret):
+   ```
+   npx web-push generate-vapid-keys
+   ```
+   `STAFF_ALERT_EMAIL` gets an email for each new room request, party enquiry and contact
+   message (comma-separate several addresses). The VAPID keys turn on phone and desktop push
+   alerts; without them staff still get the in-dashboard chime.
 
 5. **Deploy** (the "Apply changes" bar → Deploy). In **Deployments → View logs** you should see
    `All migrations have been successfully applied`, `Menu: 156 new items`,

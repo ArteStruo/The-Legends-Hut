@@ -17,16 +17,31 @@ enum Role {
 }
 
 model User {
-  id           String     @id @default(cuid())
-  name         String
-  email        String     @unique
-  passwordHash String
-  role         Role       @default(ADMIN)
-  isActive     Boolean    @default(true)
-  lastLoginAt  DateTime?
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
-  auditLogs    AuditLog[]
+  id                String             @id @default(cuid())
+  name              String
+  email             String             @unique
+  passwordHash      String
+  role              Role               @default(ADMIN)
+  isActive          Boolean            @default(true)
+  lastLoginAt       DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  auditLogs         AuditLog[]
+  pushSubscriptions PushSubscription[]
+}
+
+/// A browser or phone that gets push alerts for one staff member.
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }
 
 // ---------- Menu ----------
@@ -210,6 +225,8 @@ model RoomBooking {
   decidedById    String?
   decidedAt      DateTime?
   expiresAt      DateTime?
+  /// When staff were reminded that this request is about to lapse.
+  reminderSentAt DateTime?
   source         String        @default("WEBSITE")
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
