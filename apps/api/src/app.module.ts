@@ -11,6 +11,7 @@ import { EmailModule } from './email/email.module.js';
 import { MenuModule } from './menu/menu.module.js';
 import { OrdersModule } from './orders/orders.module.js';
 import { RoomsModule } from './rooms/rooms.module.js';
+import { PushModule } from './push/push.module.js';
 import { InboxController } from './inbox/inbox.controller.js';
 import { UsersController } from './users/users.controller.js';
 import { AnalyticsController } from './analytics/analytics.controller.js';
@@ -27,6 +28,7 @@ import { HealthController } from './health.controller.js';
     AuthModule,
     SettingsModule,
     EmailModule,
+    PushModule,
     MenuModule,
     OrdersModule,
     RoomsModule,

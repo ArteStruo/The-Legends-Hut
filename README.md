@@ -49,6 +49,21 @@ Until a key is set, emails are not sent: they are saved in the outbox with the s
 "Not sent (no key)". The owner can preview every template and retry saved emails under
 Dashboard > Emails.
 
+The restaurant also gets an email for every new room request, party enquiry and contact
+message (not for food orders, which ring on the dashboard instead). They go to
+`STAFF_ALERT_EMAIL` (comma-separated for several people), or to `EMAIL_REPLY_TO` when it is empty.
+If a room request is still unanswered 3 hours before it lapses, staff get a reminder email too.
+
+### Staff alerts
+
+- **In the dashboard:** every page chimes and shows a pop-up for new orders, room requests,
+  enquiries and messages; waiting room requests chime again every 3 minutes. Sound can be
+  switched off in the sidebar.
+- **Phone and desktop notifications:** each staff member turns them on under Account → Alerts
+  on this device. On iPhone the dashboard must first be added to the home screen (Share → Add
+  to Home Screen); Android and computers can install it from the browser menu. Push needs
+  `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` on the API (`npx web-push generate-vapid-keys`).
+
 ## Staff dashboards and roles
 
 Sign in at `/admin`. Roles are checked by the API on every request:

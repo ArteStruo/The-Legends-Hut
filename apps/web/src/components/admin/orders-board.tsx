@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, BellOff, Phone, Search } from "lucide-react";
 import { toast } from "sonner";
@@ -13,6 +13,7 @@ import { ago, dateTime } from "@/lib/admin-format";
 import { formatLKR } from "@/lib/format";
 import type { OrderStatus, Paged } from "@/lib/api-types";
 import { cn } from "@/lib/utils";
+import { setSoundEnabled, useSoundEnabled } from "@/components/admin/alerts";
 
 type AdminOrder = {
   id: string;
@@ -50,54 +51,9 @@ export const ORDER_TONE: Record<OrderStatus, Tone> = {
   CANCELLED: "red",
 };
 
-const SOUND_KEY = "lh-admin-sound";
-
-/** A short two-tone chime made with Web Audio (no sound file needed). */
-function chime() {
-  try {
-    const ctx = new AudioContext();
-    [880, 1320].forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.frequency.value = freq;
-      osc.type = "sine";
-      const t = ctx.currentTime + i * 0.22;
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(0.4, t + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(t);
-      osc.stop(t + 0.45);
-    });
-    setTimeout(() => void ctx.close(), 1200);
-  } catch {
-    /* audio blocked */
-  }
-}
-
 export function OrdersBoard() {
   const [view, setView] = useState<"active" | "today" | "history">("active");
-  const [sound, setSound] = useState(false);
-
-  useEffect(() => {
-    try {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- reading a stored preference once on mount
-      setSound(localStorage.getItem(SOUND_KEY) === "on");
-    } catch {
-      /* storage blocked */
-    }
-  }, []);
-
-  const toggleSound = () => {
-    const next = !sound;
-    setSound(next);
-    try {
-      localStorage.setItem(SOUND_KEY, next ? "on" : "off");
-    } catch {
-      /* storage blocked */
-    }
-    if (next) chime(); // also unlocks audio, which browsers allow only after a click
-  };
+  const sound = useSoundEnabled();
 
   return (
     <div>
@@ -105,7 +61,7 @@ export function OrdersBoard() {
         title="Orders"
         description="New online orders appear here within seconds. Move each order along as the kitchen works on it."
         actions={
-          <Button variant={sound ? "default" : "outline"} onClick={toggleSound} aria-pressed={sound}>
+          <Button variant={sound ? "default" : "outline"} onClick={() => setSoundEnabled(!sound)} aria-pressed={sound}>
             {sound ? <Bell aria-hidden="true" /> : <BellOff aria-hidden="true" />}
             {sound ? "Sound alerts on" : "Turn on sound alerts"}
           </Button>
@@ -123,12 +79,12 @@ export function OrdersBoard() {
           ]}
         />
       </div>
-      {view === "active" ? <LiveBoard sound={sound} /> : <OrderList view={view} />}
+      {view === "active" ? <LiveBoard /> : <OrderList view={view} />}
     </div>
   );
 }
 
-function LiveBoard({ sound }: { sound: boolean }) {
+function LiveBoard() {
   const q = useQuery({
     queryKey: ["orders", "active"],
     queryFn: () => api<Paged<AdminOrder>>("/admin/orders?view=active"),
@@ -136,23 +92,7 @@ function LiveBoard({ sound }: { sound: boolean }) {
     refetchIntervalInBackground: true,
   });
 
-  // Alert for orders we haven't seen yet (skip the very first load).
-  const seen = useRef<Set<string> | null>(null);
-  useEffect(() => {
-    if (!q.data) return;
-    const placed = q.data.rows.filter((o) => o.status === "PLACED");
-    if (seen.current) {
-      const fresh = placed.filter((o) => !seen.current!.has(o.id));
-      if (fresh.length) {
-        if (sound) chime();
-        toast.success(`${fresh.length} new ${fresh.length === 1 ? "order" : "orders"}`, {
-          description: fresh.map((o) => `${o.orderNumber} · ${o.customerName}`).join(", "),
-        });
-      }
-    }
-    seen.current = new Set(q.data.rows.map((o) => o.id));
-    document.title = placed.length ? `(${placed.length}) New orders | Legends Hut admin` : "Orders | Legends Hut admin";
-  }, [q.data, sound]);
+  // Sound, toast and tab-title count for new orders come from the dashboard-wide AlertWatcher.
 
   if (q.isPending) return <p className="text-muted-foreground">Loading orders…</p>;
   if (q.isError) return <ErrorNote error={q.error} onRetry={() => q.refetch()} />;

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Mail, Phone } from "lucide-react";
 import { toast } from "sonner";
@@ -21,7 +22,11 @@ const TONE: Record<InboxStatus, Tone> = { NEW: "gold", IN_PROGRESS: "blue", HAND
 const LABEL: Record<InboxStatus, string> = { NEW: "New", IN_PROGRESS: "Following up", HANDLED: "Handled" };
 
 export function InboxAdmin() {
-  const [kind, setKind] = useState<"Inquiries" | "messages">("Inquiries");
+  const tab = useSearchParams().get("tab") === "messages" ? "messages" : "Inquiries";
+  const [kind, setKind] = useState<"Inquiries" | "messages">(tab);
+  // An alert's "View" link can switch the tab while this page is already open.
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- following the URL
+  useEffect(() => setKind(tab), [tab]);
   const counts = useQuery({
     queryKey: ["inbox-counts"],
     queryFn: () => api<{ Inquiries: number; messages: number }>("/admin/inbox/counts"),

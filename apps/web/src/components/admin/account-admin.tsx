@@ -4,10 +4,11 @@ import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/admin/ui";
 import { useStaff } from "@/components/admin/admin-shell";
+import { PasswordInput } from "@/components/admin/password-input";
+import { DeviceAlertsCard } from "@/components/admin/alerts";
 import { api, ApiError } from "@/lib/client-api";
 
 export function AccountAdmin() {
@@ -42,9 +43,8 @@ export function AccountAdmin() {
   const field = (name: keyof typeof v, label: string, autoComplete: string) => (
     <div className="space-y-1.5">
       <Label htmlFor={`acc-${name}`}>{label}</Label>
-      <Input
+      <PasswordInput
         id={`acc-${name}`}
-        type="password"
         autoComplete={autoComplete}
         value={v[name]}
         onChange={(e) => setV((s) => ({ ...s, [name]: e.target.value }))}
@@ -67,6 +67,7 @@ export function AccountAdmin() {
           {busy && <Loader2 className="animate-spin" aria-hidden="true" />} Change password
         </Button>
       </form>
+      <DeviceAlertsCard />
     </div>
   );
 }

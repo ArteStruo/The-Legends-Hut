@@ -93,7 +93,26 @@ export class BookingsService {
       status: 'PENDING',
       expiresAt: new Date(Date.now() + settings.bookingExpiryHours * 3_600_000),
     });
-    await this.email.send('booking-received', booking.email, { ...this.emailData(booking, room), expiryHours: settings.bookingExpiryHours });
+    const data = this.emailData(booking, room);
+    await this.email.send('booking-received', booking.email, { ...data, expiryHours: settings.bookingExpiryHours });
+    await this.email.alertStaff({
+      kind: 'booking',
+      reference: booking.reference,
+      customerName: booking.customerName,
+      phone: booking.phone,
+      email: booking.email,
+      rows: [
+        ['Room', room.name],
+        ['When', data.when],
+        ['Duration', data.duration],
+        ['Guests', booking.guests],
+        ['Minimum bill', data.minimumBill],
+        ['Extra hours', data.extraHours],
+      ],
+      message: booking.notes,
+      path: '/admin/bookings',
+      expiresAt: booking.expiresAt ? formatColombo(booking.expiresAt) : null,
+    });
     return { reference: booking.reference, status: booking.status };
   }
 
@@ -311,11 +330,50 @@ export class BookingsService {
         await this.email.send('booking-expired', b.email, this.emailData(b, b.room));
       }
     }
+    await this.remindStaff(now);
     const done = await this.prisma.roomBooking.updateMany({
       where: { status: 'CONFIRMED', endAt: { lt: now } },
       data: { status: 'COMPLETED' },
     });
     if (expired.length || done.count) this.logger.log(`Bookings: ${expired.length} expired, ${done.count} completed`);
+  }
+
+  /**
+   * Remind staff about room requests that lapse within REMIND_BEFORE_MS and are
+   * still unanswered (once per request, and not in the first half hour).
+   */
+  private async remindStaff(now: Date) {
+    const due = await this.prisma.roomBooking.findMany({
+      where: {
+        status: 'PENDING',
+        reminderSentAt: null,
+        expiresAt: { gt: now, lte: new Date(now.getTime() + REMIND_BEFORE_MS) },
+        createdAt: { lte: new Date(now.getTime() - 30 * 60_000) },
+      },
+      include: { room: true },
+    });
+    for (const b of due) {
+      const claimed = await this.prisma.roomBooking.updateMany({ where: { id: b.id, reminderSentAt: null }, data: { reminderSentAt: now } });
+      if (!claimed.count) continue;
+      const data = this.emailData(b, b.room);
+      await this.email.alertStaff({
+        kind: 'booking',
+        reminder: true,
+        reference: b.reference,
+        customerName: b.customerName,
+        phone: b.phone,
+        email: b.email,
+        rows: [
+          ['Room', b.room.name],
+          ['When', data.when],
+          ['Duration', data.duration],
+          ['Guests', b.guests],
+        ],
+        message: b.notes,
+        path: '/admin/bookings',
+        expiresAt: b.expiresAt ? formatColombo(b.expiresAt) : null,
+      });
+    }
   }
 
   emailData(b: RoomBooking, room: Room): BookingEmailData {
@@ -335,6 +393,9 @@ export class BookingsService {
     };
   }
 }
+
+/** How long before an unanswered room request lapses staff get a reminder. */
+const REMIND_BEFORE_MS = 3 * 3_600_000;
 
 /** Postgres exclusion_violation from the RoomBooking_no_overlap constraint. */
 function isOverlap(e: unknown) {

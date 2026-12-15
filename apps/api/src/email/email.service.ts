@@ -3,8 +3,9 @@ import { Interval } from '@nestjs/schedule';
 import { Resend } from 'resend';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SettingsService } from '../settings/settings.service.js';
+import { PushService } from '../push/push.service.js';
 import type { Footer } from './layout.js';
-import { TEMPLATES, type TemplateName } from './templates.js';
+import { TEMPLATES, type StaffAlertData, type TemplateName } from './templates.js';
 
 const MAX_ATTEMPTS = 5;
 
@@ -25,6 +26,7 @@ export class EmailService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly settings: SettingsService,
+    private readonly push: PushService,
   ) {
     if (!this.resend) this.logger.warn('RESEND_API_KEY is not set: emails will be logged, not sent.');
   }
@@ -112,6 +114,35 @@ export class EmailService {
         },
       });
     }
+  }
+
+  /**
+   * Alert the restaurant: an email to its own inbox (STAFF_ALERT_EMAIL,
+   * comma-separated; falls back to EMAIL_REPLY_TO) and a push notification to
+   * staff devices. Used for room requests, party enquiries and contact messages;
+   * orders only get the push (see OrdersService). Never throws.
+   */
+  async alertStaff(data: Omit<StaffAlertData, 'dashboardUrl'> & { path: string }) {
+    const to = (process.env.STAFF_ALERT_EMAIL || process.env.EMAIL_REPLY_TO || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const { path, ...rest } = data;
+    const dashboardUrl = `${process.env.WEB_URL ?? 'http://localhost:3000'}${path}`;
+    for (const address of to) await this.send('staff-alert', address, { ...rest, dashboardUrl });
+
+    const titles = { booking: 'New room booking request', enquiry: 'New party enquiry', message: 'New contact message' };
+    const summary = rest.rows
+      .filter(([, v]) => v !== null && v !== undefined && v !== '')
+      .slice(0, 3)
+      .map(([, v]) => v)
+      .join(' · ');
+    await this.push.notify({
+      title: rest.reminder ? 'Room request lapses soon' : titles[rest.kind],
+      body: [rest.customerName, summary || rest.message?.slice(0, 120)].filter(Boolean).join(': '),
+      url: path,
+      tag: `${rest.kind}-${rest.reference}`,
+    });
   }
 
   /** Put a failed or logged email back in the queue (e.g. after adding the Resend key). */

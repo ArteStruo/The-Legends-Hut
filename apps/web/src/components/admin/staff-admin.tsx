@@ -13,6 +13,7 @@ import { useStaff } from "@/components/admin/admin-shell";
 import { selectClass } from "@/components/forms/field";
 import { api, ApiError } from "@/lib/client-api";
 import { ago } from "@/lib/admin-format";
+import { PasswordInput } from "@/components/admin/password-input";
 import type { Role } from "@/lib/api-types";
 
 type Staff = { id: string; name: string; email: string; role: Role; isActive: boolean; lastLoginAt: string | null; createdAt: string };
@@ -143,7 +144,11 @@ function AddStaffDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
   const field = (k: "name" | "email" | "password", label: string, type = "text", hint?: string) => (
     <div className="space-y-1.5">
       <Label htmlFor={`ns-${k}`}>{label}</Label>
-      <Input id={`ns-${k}`} type={type} autoComplete={k === "password" ? "new-password" : "off"} value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value })} />
+      {type === "password" ? (
+        <PasswordInput id={`ns-${k}`} autoComplete="new-password" value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value })} />
+      ) : (
+        <Input id={`ns-${k}`} type={type} autoComplete="off" value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value })} />
+      )}
       {errors[k] ? <p className="text-sm text-destructive">{errors[k]}</p> : hint && <p className="text-sm text-muted-foreground">{hint}</p>}
     </div>
   );
@@ -212,7 +217,7 @@ function ResetDialog({ staff, onClose }: { staff: Staff | null; onClose: () => v
           </DialogHeader>
           <div className="space-y-1.5">
             <Label htmlFor="rp-password">New password</Label>
-            <Input id="rp-password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <PasswordInput id="rp-password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
             {error && <p className="text-sm text-destructive">{error}</p>}
           </div>
           <DialogFooter>

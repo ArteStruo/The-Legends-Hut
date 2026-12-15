@@ -25,6 +25,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { api, ApiError } from "@/lib/client-api";
 import type { StaffUser } from "@/lib/api-types";
 import { cn } from "@/lib/utils";
+import { AlertWatcher, NotificationToggle, SoundToggle, forgetDevice, useInboxCounts } from "@/components/admin/alerts";
 
 const StaffContext = createContext<StaffUser | null>(null);
 
@@ -36,13 +37,13 @@ export function useStaff() {
 
 export const isSuper = (u: StaffUser) => u.role === "SUPER_ADMIN";
 
-type NavItem = { href: string; label: string; icon: typeof Inbox; badge?: "bookings" | "inbox"; superOnly?: boolean };
+type NavItem = { href: string; label: string; icon: typeof Inbox; badge?: "orders" | "bookings" | "inbox"; superOnly?: boolean };
 
 const NAV: { title: string; items: NavItem[] }[] = [
   {
     title: "Daily",
     items: [
-      { href: "/admin", label: "Orders", icon: ClipboardList },
+      { href: "/admin", label: "Orders", icon: ClipboardList, badge: "orders" },
       { href: "/admin/bookings", label: "Room bookings", icon: BedDouble, badge: "bookings" },
       { href: "/admin/inbox", label: "Inquiries", icon: Inbox, badge: "inbox" },
     ],
@@ -147,6 +148,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </main>
         </div>
       </div>
+      <AlertWatcher />
       <Toaster theme="dark" position="top-right" richColors />
     </StaffContext>
   );
@@ -156,18 +158,16 @@ function SideNav({ user }: { user: StaffUser }) {
   const pathname = usePathname();
   const router = useRouter();
   const qc = useQueryClient();
-  const counts = useQuery({
-    queryKey: ["inbox-counts"],
-    queryFn: () => api<{ Inquiries: number; messages: number; bookings: number }>("/admin/inbox/counts"),
-    refetchInterval: 30_000,
-  });
+  const counts = useInboxCounts();
 
   const badge = (kind?: NavItem["badge"]) => {
     if (!kind || !counts.data) return 0;
+    if (kind === "orders") return counts.data.orders;
     return kind === "bookings" ? counts.data.bookings : counts.data.Inquiries + counts.data.messages;
   };
 
   const logout = async () => {
+    await forgetDevice().catch(() => undefined);
     await api("/auth/logout", { method: "POST" }).catch(() => undefined);
     qc.clear();
     router.replace("/admin/login");
@@ -226,7 +226,11 @@ function SideNav({ user }: { user: StaffUser }) {
       <div className="border-t border-white/10 p-3">
         <p className="truncate px-3 text-sm font-semibold">{user.name}</p>
         <p className="truncate px-3 text-xs text-muted-foreground">{user.email}</p>
-        <div className="mt-2 grid grid-cols-2 gap-2">
+        <div className="mt-2">
+          <SoundToggle />
+          <NotificationToggle />
+        </div>
+        <div className="mt-1 grid grid-cols-2 gap-2">
           <Button asChild variant="ghost" size="sm">
             <Link href="/admin/account">
               <KeyRound aria-hidden="true" /> Account

@@ -62,6 +62,20 @@ export class InboxController {
       guests: row.guests,
       message: row.message,
     });
+    await this.email.alertStaff({
+      kind: 'enquiry',
+      reference: row.reference,
+      customerName: row.name,
+      phone: row.phone,
+      email: row.email,
+      rows: [
+        ['Occasion', row.occasion],
+        ['Preferred date', prettyDate(row.date)],
+        ['Estimated guests', row.guests],
+      ],
+      message: row.message,
+      path: '/admin/inbox',
+    });
     return { reference: row.reference };
   }
 
@@ -74,18 +88,47 @@ export class InboxController {
       reference: row.reference,
       message: row.message,
     });
+    await this.email.alertStaff({
+      kind: 'message',
+      reference: row.reference,
+      customerName: row.name,
+      phone: row.phone,
+      email: row.email,
+      rows: [],
+      message: row.message,
+      path: '/admin/inbox?tab=messages',
+    });
     return { reference: row.reference };
   }
 
   @Get('admin/inbox/counts')
   @StaffOnly()
   async counts() {
-    const [Inquiries, messages, bookings] = await Promise.all([
+    const newest = { orderBy: { createdAt: 'desc' as const }, select: { createdAt: true } };
+    const [Inquiries, messages, bookings, orders, lastEnquiry, lastMessage, lastBooking, lastOrder] = await Promise.all([
       this.prisma.partyEnquiry.count({ where: { status: 'NEW' } }),
       this.prisma.contactMessage.count({ where: { status: 'NEW' } }),
       this.prisma.roomBooking.count({ where: { status: 'PENDING' } }),
+      this.prisma.order.count({ where: { status: 'PLACED' } }),
+      this.prisma.partyEnquiry.findFirst(newest),
+      this.prisma.contactMessage.findFirst(newest),
+      // Website requests only: bookings staff enter themselves need no alert.
+      this.prisma.roomBooking.findFirst({ ...newest, where: { source: 'WEBSITE' } }),
+      this.prisma.order.findFirst(newest),
     ]);
-    return { Inquiries, messages, bookings };
+    return {
+      Inquiries,
+      messages,
+      bookings,
+      orders,
+      /** When the newest of each arrived, so the dashboard can chime for new ones. */
+      latest: {
+        enquiry: lastEnquiry?.createdAt ?? null,
+        message: lastMessage?.createdAt ?? null,
+        booking: lastBooking?.createdAt ?? null,
+        order: lastOrder?.createdAt ?? null,
+      },
+    };
   }
 
   @Get('admin/party-Inquiries')
