@@ -230,7 +230,7 @@ model RoomBlock {
   @@index([roomType, startAt])
 }
 
-// ---------- Enquiries ----------
+// ---------- Inquiries ----------
 
 enum InboxStatus {
   NEW

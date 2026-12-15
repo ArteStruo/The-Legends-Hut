@@ -74,7 +74,7 @@ export default function PrivacyPage() {
       <h2>How long we keep it</h2>
       <p>
         We keep order, payment and booking records for as long as needed to provide our services and to meet tax, accounting
-        and legal requirements. Enquiries and contact messages are deleted when they are no longer needed.
+        and legal requirements. Inquiries and contact messages are deleted when they are no longer needed.
       </p>
 
       <h2>Cookies and similar technologies</h2>

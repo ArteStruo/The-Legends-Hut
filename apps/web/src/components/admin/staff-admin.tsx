@@ -39,7 +39,7 @@ export function StaffAdmin() {
     <div>
       <PageHeader
         title="Staff accounts"
-        description="Admins run orders, the menu, rooms and enquiries. Super admins also see sales, settings, staff and the audit log."
+        description="Admins run orders, the menu, rooms and Inquiries. Super admins also see sales, settings, staff and the audit log."
         actions={
           <Button onClick={() => setAdding(true)}>
             <UserPlus aria-hidden="true" /> Add staff member
@@ -161,7 +161,7 @@ function AddStaffDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
           <div className="space-y-1.5">
             <Label htmlFor="ns-role">Role</Label>
             <select id="ns-role" className={selectClass} value={v.role} onChange={(e) => setV({ ...v, role: e.target.value as Role })}>
-              <option value="ADMIN">Admin (orders, menu, rooms, enquiries)</option>
+              <option value="ADMIN">Admin (orders, menu, rooms, Inquiries)</option>
               <option value="SUPER_ADMIN">Super admin (everything)</option>
             </select>
           </div>

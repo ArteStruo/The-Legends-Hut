@@ -21,21 +21,21 @@ const TONE: Record<InboxStatus, Tone> = { NEW: "gold", IN_PROGRESS: "blue", HAND
 const LABEL: Record<InboxStatus, string> = { NEW: "New", IN_PROGRESS: "Following up", HANDLED: "Handled" };
 
 export function InboxAdmin() {
-  const [kind, setKind] = useState<"enquiries" | "messages">("enquiries");
+  const [kind, setKind] = useState<"Inquiries" | "messages">("Inquiries");
   const counts = useQuery({
     queryKey: ["inbox-counts"],
-    queryFn: () => api<{ enquiries: number; messages: number }>("/admin/inbox/counts"),
+    queryFn: () => api<{ Inquiries: number; messages: number }>("/admin/inbox/counts"),
   });
   return (
     <div>
-      <PageHeader title="Enquiries" description="Party and event enquiries, and messages from the contact form. Follow up by phone, WhatsApp or email, then mark them handled." />
+      <PageHeader title="Inquiries" description="Party and event Inquiries, and messages from the contact form. Follow up by phone, WhatsApp or email, then mark them handled." />
       <div className="mb-6">
         <Segmented
           label="Inbox"
           value={kind}
           onChange={setKind}
           options={[
-            { value: "enquiries", label: "Party and events", count: counts.data?.enquiries },
+            { value: "Inquiries", label: "Party and events", count: counts.data?.Inquiries },
             { value: "messages", label: "Contact messages", count: counts.data?.messages },
           ]}
         />
@@ -45,10 +45,10 @@ export function InboxAdmin() {
   );
 }
 
-function InboxList({ kind }: { kind: "enquiries" | "messages" }) {
+function InboxList({ kind }: { kind: "Inquiries" | "messages" }) {
   const [status, setStatus] = useState<InboxStatus | "ALL">("ALL");
   const [page, setPage] = useState(1);
-  const path = kind === "enquiries" ? "/admin/party-enquiries" : "/admin/contact-messages";
+  const path = kind === "Inquiries" ? "/admin/party-Inquiries" : "/admin/contact-messages";
   const q = useQuery({
     queryKey: ["inbox", kind, status, page],
     queryFn: () => api<Paged<Enquiry | Message>>(`${path}?status=${status}&page=${page}`),
@@ -93,7 +93,7 @@ function InboxList({ kind }: { kind: "enquiries" | "messages" }) {
   );
 }
 
-function InboxCard({ row, kind, path }: { row: Enquiry | Message; kind: "enquiries" | "messages"; path: string }) {
+function InboxCard({ row, kind, path }: { row: Enquiry | Message; kind: "Inquiries" | "messages"; path: string }) {
   const qc = useQueryClient();
   const [note, setNote] = useState(row.staffNote ?? "");
   const update = useMutation({
@@ -105,7 +105,7 @@ function InboxCard({ row, kind, path }: { row: Enquiry | Message; kind: "enquiri
     },
     onError: (e) => toast.error((e as Error).message),
   });
-  const enquiry = kind === "enquiries" ? (row as Enquiry) : null;
+  const enquiry = kind === "Inquiries" ? (row as Enquiry) : null;
   const first = row.name.split(" ")[0];
 
   return (
